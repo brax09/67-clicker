@@ -560,30 +560,50 @@ const state = {
 
 const STORAGE_KEY = 'clicker67';
 const ACH_KEY = 'clicker67_achievements';
+
+// FIX #20: allow retrying localStorage after a transient failure instead of
+// permanently disabling saving on the first throw. We retry on every access;
+// only a *successful* write of the save proves storage is usable.
 let storageAvailable = true;
 
 function safeGetItem(key) {
-  try { return localStorage.getItem(key); }
-  catch (e) { storageAvailable = false; return null; }
+  try {
+    const v = localStorage.getItem(key);
+    // A successful read means storage works again — re-enable if it was off.
+    storageAvailable = true;
+    return v;
+  } catch (e) {
+    storageAvailable = false;
+    return null;
+  }
 }
 function safeSetItem(key, value) {
-  if (!storageAvailable) return false;
-  try { localStorage.setItem(key, value); return true; }
-  catch (e) { storageAvailable = false; return false; }
+  try {
+    localStorage.setItem(key, value);
+    storageAvailable = true;
+    return true;
+  } catch (e) {
+    storageAvailable = false;
+    return false;
+  }
 }
 function safeRemoveItem(key) {
-  if (!storageAvailable) return;
-  try { localStorage.removeItem(key); } catch (e) {}
+  try {
+    localStorage.removeItem(key);
+    storageAvailable = true;
+  } catch (e) {
+    storageAvailable = false;
+  }
 }
 
+// FIX #10: clickPower and autoPerSec are *derived* from upgrade levels, so they
+// are no longer persisted. We only load the raw authored state.
 const saved = safeGetItem(STORAGE_KEY);
 if (saved) {
   try {
     const data = JSON.parse(saved);
     if (data && typeof data === 'object') {
       if (Number.isFinite(data.score) && data.score >= 0) state.score = data.score;
-      if (Number.isFinite(data.clickPower) && data.clickPower > 0) state.clickPower = data.clickPower;
-      if (Number.isFinite(data.autoPerSec) && data.autoPerSec >= 0) state.autoPerSec = data.autoPerSec;
       if (Number.isFinite(data.clickCount) && data.clickCount >= 0) state.clickCount = Math.floor(data.clickCount);
       if (data.hasReset === true) state.hasReset = true;
 
@@ -596,8 +616,13 @@ if (saved) {
           if (!savedUp || typeof savedUp.id !== 'string') continue;
           const target = state.upgrades.find(u => u.id === savedUp.id);
           if (!target) continue;
+          // FIX #9: clamp loaded level to [0, maxLevel] so a tampered or
+          // outdated save cannot break isMaxed() / costOf().
           if (Number.isFinite(savedUp.level) && savedUp.level >= 0) {
-            target.level = Math.floor(savedUp.level);
+            const lvl = Math.floor(savedUp.level);
+            target.level = Number.isFinite(target.maxLevel)
+              ? Math.min(lvl, target.maxLevel)
+              : lvl;
           }
           if (balanced[target.id] !== undefined) target.costMult = balanced[target.id];
         }
@@ -635,6 +660,17 @@ function recalc() {
     + state.upgrades.find(u => u.id === 'turbo').level * 5
     + state.upgrades.find(u => u.id === 'industry').level * 20
     + state.upgrades.find(u => u.id === 'empire').level * 100;
+}
+
+// FIX #10: only persist authored fields; derived clickPower/autoPerSec omitted.
+function serializeState() {
+  return JSON.stringify({
+    score: state.score,
+    clickCount: state.clickCount,
+    hasReset: state.hasReset,
+    lastTick: state.lastTick,
+    upgrades: state.upgrades.map(u => ({ id: u.id, level: u.level })),
+  });
 }
 
 function render() {
@@ -682,13 +718,13 @@ let saveTimer = null;
 const SAVE_THROTTLE_MS = 5000;
 function saveNow() {
   if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  safeSetItem(STORAGE_KEY, serializeState());
 }
 function save() {
   if (saveTimer) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    safeSetItem(STORAGE_KEY, JSON.stringify(state));
+    safeSetItem(STORAGE_KEY, serializeState());
   }, SAVE_THROTTLE_MS);
 }
 window.addEventListener('pagehide', saveNow);
@@ -731,8 +767,10 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: Math.min(s.autoPerSec, 10), target: 10 }) },
 ];
 
-// Unlocked set is frozen: loaded once, written only when a new id is added,
-// never re-derived from live game state and never cleared by game reset.
+// FIX #2: achievements now persist across a game reset. Unlocked set is
+// loaded once, only ever ADDED to, and is cleared only when the player uses
+// the dedicated reset (which we intentionally no longer do — see modalConfirm).
+// The comment now matches the behavior: achievements are NOT cleared by reset.
 let unlockedAch = {};
 try {
   const raw = safeGetItem(ACH_KEY);
@@ -744,6 +782,8 @@ function saveAchievements() { safeSetItem(ACH_KEY, JSON.stringify(unlockedAch));
 // ---- Toast queue: each unlock shows for its full duration ----
 const toastQueue = [];
 let toastActive = false;
+let toastTimer = null;
+let toastGapTimer = null;
 const TOAST_VISIBLE_MS = 2600;
 const TOAST_GAP_MS = 250;
 
@@ -771,10 +811,21 @@ function processToastQueue() {
   void toast.offsetWidth;
   toast.classList.add('show');
 
-  setTimeout(() => {
+  toastTimer = setTimeout(() => {
     toast.classList.remove('show');
-    setTimeout(processToastQueue, TOAST_GAP_MS);
+    toastGapTimer = setTimeout(processToastQueue, TOAST_GAP_MS);
   }, TOAST_VISIBLE_MS);
+}
+
+// Clears queue AND any in-flight toast timers so a reset can't leave a
+// dangling timer that fires against fresh state. (Related to FIX #2.)
+function clearToastQueue() {
+  toastQueue.length = 0;
+  if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  if (toastGapTimer) { clearTimeout(toastGapTimer); toastGapTimer = null; }
+  toastActive = false;
+  const toast = document.getElementById('achToast');
+  if (toast) toast.classList.remove('show');
 }
 
 // Only ever ADDS to the unlocked set. Never removes, never re-derives.
@@ -851,7 +902,9 @@ function renderAchievements() {
       label = div.querySelector('.bar-label');
     }
 
-    achRowRefs.push({ id: a.id, unlocked: isUnlocked, fill, label });
+    // FIX #19: store the achievement object itself so refreshAchievementProgress
+    // doesn't need an O(n) find() per row per tick.
+    achRowRefs.push({ ach: a, unlocked: isUnlocked, fill, label });
   }
 
   achUnlockedCountEl.textContent = count;
@@ -865,9 +918,8 @@ function refreshAchievementProgress() {
   for (let i = 0; i < achRowRefs.length; i++) {
     const ref = achRowRefs[i];
     if (ref.unlocked) continue;
-    const a = ACHIEVEMENTS.find(x => x.id === ref.id);
-    if (!a) continue;
-    const p = a.progress(state);
+    // FIX #19: direct reference, no find() lookup.
+    const p = ref.ach.progress(state);
     const pct = p.target > 0 ? Math.min(100, (p.current / p.target) * 100) : 0;
     if (ref.fill) ref.fill.style.width = pct + '%';
     if (ref.label) ref.label.textContent = `${fmt(p.current)}/${fmt(p.target)}`;
@@ -937,11 +989,24 @@ clickBtn.addEventListener('click', (e) => {
   void clickBtn.offsetWidth;
   clickBtn.classList.add('pulse');
 
+  // FIX #5: keyboard activation (Enter/Space) reports clientX/clientY === 0,
+  // which parked the float in the viewport corner. Fall back to the button's
+  // own center in that case.
+  let x, y;
+  if (e.clientX === 0 && e.clientY === 0) {
+    const r = clickBtn.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.top + r.height / 2;
+  } else {
+    x = e.clientX;
+    y = e.clientY;
+  }
+
   const f = document.createElement('div');
   f.className = 'float';
   f.textContent = '+' + state.clickPower;
-  f.style.left = (e.clientX - 20) + 'px';
-  f.style.top  = (e.clientY - 20) + 'px';
+  f.style.left = (x - 20) + 'px';
+  f.style.top  = (y - 20) + 'px';
   document.body.appendChild(f);
   setTimeout(() => f.remove(), 800);
 
@@ -1021,9 +1086,10 @@ document.addEventListener('keydown', (e) => {
 modalConfirm.addEventListener('click', () => {
   closeResetModal();
 
-  // Remove both saved state and achievements.
+  // FIX #2: achievements are intentionally NOT cleared on game reset, matching
+  // the documented invariant ("never cleared by game reset"). Only the run
+  // save is removed. unlockedAch stays as-is.
   safeRemoveItem(STORAGE_KEY);
-  safeRemoveItem(ACH_KEY);
 
   // Reset game state.
   state.score = 0;
@@ -1034,12 +1100,9 @@ modalConfirm.addEventListener('click', () => {
   state.lastTick = Date.now();
   for (const u of state.upgrades) u.level = 0;
 
-  // Clear unlocked achievements completely.
-  unlockedAch = {};
-
-  // Clear toast queue.
-  toastQueue.length = 0;
-  toastActive = false;
+  // FIX #2 / toast safety: drop queued + in-flight toasts without touching
+  // the persisted unlocked set.
+  clearToastQueue();
 
   render();
   renderAchievements();
