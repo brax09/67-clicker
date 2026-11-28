@@ -287,10 +287,7 @@
   .ach-header h2 {
     font-size: 20px;
     font-weight: 800;
-    background: linear-gradient(90deg, #f9d423, #ff4e50);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #f9d423;
   }
   .ach-header .header-count {
     display: none;
@@ -549,13 +546,13 @@ const state = {
   clickCount: 0,
   hasReset: false,
   upgrades: [
-    { id: 'power',    name: 'Finger Strength', desc: '+1 per click',    baseCost: 10,    costMult: 1.12, level: 0 },
-    { id: 'auto',     name: 'Auto-Clicker',    desc: '+1 per second',   baseCost: 25,    costMult: 1.15, level: 0 },
-    { id: 'mega',     name: 'Mega 67',         desc: '+5 per click',    baseCost: 60,    costMult: 1.18, level: 0 },
-    { id: 'turbo',    name: 'Turbo Bot',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0 },
-    { id: 'industry', name: '67 Industry',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0 },
-    { id: 'empire',   name: '67 Empire',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0 },
-    { id: 'chapter2', name: 'Chapter 2',       desc: 'Unlock Chapter 2', baseCost: 5000000, costMult: 1.30, level: 0 },
+    { id: 'power',    name: 'Finger Strength', desc: '+1 per click',    baseCost: 10,    costMult: 1.12, level: 0, maxLevel: Infinity },
+    { id: 'auto',     name: 'Auto-Clicker',    desc: '+1 per second',   baseCost: 25,    costMult: 1.15, level: 0, maxLevel: Infinity },
+    { id: 'mega',     name: 'Mega 67',         desc: '+5 per click',    baseCost: 60,    costMult: 1.18, level: 0, maxLevel: Infinity },
+    { id: 'turbo',    name: 'Turbo Bot',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0, maxLevel: Infinity },
+    { id: 'industry', name: '67 Industry',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0, maxLevel: Infinity },
+    { id: 'empire',   name: '67 Empire',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0, maxLevel: Infinity },
+    { id: 'chapter2', name: 'Chapter 2',       desc: 'Unlock Chapter 2', baseCost: 5000000, costMult: 1.30, level: 0, maxLevel: 1 },
   ],
   autoPerSec: 0,
   lastTick: Date.now(),
@@ -621,6 +618,7 @@ const listEl = $('upgradeList');
 const clickBtn = $('clickBtn');
 
 const costOf = (u) => Math.floor(u.baseCost * Math.pow(u.costMult, u.level));
+const isMaxed = (u) => u.level >= u.maxLevel;
 const fmt = (n) => {
   if (!Number.isFinite(n)) return '0';
   if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
@@ -647,17 +645,20 @@ function render() {
 
   listEl.innerHTML = '';
   for (const u of state.upgrades) {
-    const cost = costOf(u);
-    const affordable = state.score >= cost;
+    const maxed = isMaxed(u);
+    const cost = maxed ? Infinity : costOf(u);
+    const affordable = !maxed && state.score >= cost;
     const div = document.createElement('div');
     div.className = 'upgrade' + (affordable ? '' : ' locked');
     div.dataset.id = u.id;
+    const levelLabel = maxed ? 'MAX' : 'Lv.' + u.level;
+    const costLabel = maxed ? 'MAX' : fmt(cost);
     div.innerHTML = `
       <div class="info">
-        <div class="name">${u.name} <span style="opacity:.6">Lv.${u.level}</span></div>
+        <div class="name">${u.name} <span style="opacity:.6">${levelLabel}</span></div>
         <div class="desc">${u.desc}</div>
       </div>
-      <div class="cost">${fmt(cost)}</div>`;
+      <div class="cost">${costLabel}</div>`;
     div.onclick = () => buy(u);
     listEl.appendChild(div);
   }
@@ -668,6 +669,7 @@ function render() {
 function updateScoreDisplay() { scoreEl.textContent = fmt(state.score); }
 
 function buy(u) {
+  if (isMaxed(u)) return;
   const cost = costOf(u);
   if (state.score < cost) return;
   state.score -= cost;
@@ -695,6 +697,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) saveNow();
 });
 
+// Full Set only tracks the first 6 upgrades (excludes Chapter 2).
+const FULL_SET_UPGRADE_IDS = ['power', 'auto', 'mega', 'turbo', 'industry', 'empire'];
+
 const ACHIEVEMENTS = [
   { id: 'first_click',   icon: '👆', name: 'First Tap',       desc: 'Click the 67 for the first time.',
     progress: s => ({ current: Math.min(s.clickCount || 0, 1), target: 1 }) },
@@ -712,8 +717,14 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: s.upgrades.some(u => u.level > 0) ? 1 : 0, target: 1 }) },
   { id: 'auto_income',   icon: '⚙️', name: 'Automated',       desc: 'Earn passive income.',
     progress: s => ({ current: s.autoPerSec > 0 ? 1 : 0, target: 1 }) },
-  { id: 'all_types',     icon: '🏆', name: 'Full Set',        desc: 'Own at least one of every upgrade type.',
-    progress: s => ({ current: s.upgrades.filter(u => u.level > 0).length, target: s.upgrades.length }) },
+  { id: 'all_types',     icon: '🏆', name: 'Full Set',        desc: 'Own at least one of every base upgrade type.',
+    progress: s => ({
+      current: FULL_SET_UPGRADE_IDS.filter(id => {
+        const u = s.upgrades.find(x => x.id === id);
+        return u && u.level > 0;
+      }).length,
+      target: FULL_SET_UPGRADE_IDS.length
+    }) },
   { id: 'click_power_10',icon: '💪', name: 'Strong Finger',   desc: 'Reach +10 per click.',
     progress: s => ({ current: Math.min(s.clickPower, 10), target: 10 }) },
   { id: 'per_sec_10',    icon: '🌊', name: 'Steady Stream',   desc: 'Reach +10 per second.',
@@ -968,8 +979,12 @@ function refreshUpgradeLocks() {
     const id = rows[i].dataset.id;
     const u = state.upgrades.find(up => up.id === id);
     if (!u) continue;
-    const affordable = state.score >= costOf(u);
+    const maxed = isMaxed(u);
+    const affordable = !maxed && state.score >= costOf(u);
     rows[i].classList.toggle('locked', !affordable);
+    // Update cost label if maxed state changed (e.g. after purchase)
+    const costEl = rows[i].querySelector('.cost');
+    if (costEl) costEl.textContent = maxed ? 'MAX' : fmt(costOf(u));
   }
 }
 
