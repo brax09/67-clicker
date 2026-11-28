@@ -1042,6 +1042,8 @@ modalConfirm.addEventListener('click', () => {
   closeResetModal();
 
   safeRemoveItem(STORAGE_KEY);
+  safeRemoveItem(ACH_KEY);
+  unlockedAch = {};
 
   state.score = 0;
   state.clickPower = 1;
