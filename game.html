@@ -320,6 +320,33 @@
   }
   .ach-close:hover { border-color: #fff; }
 
+  /* ---- chapter tabs ---- */
+  .chapter-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .chapter-tab {
+    flex: 1;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .chapter-tab:hover {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    border-color: rgba(255,255,255,0.3);
+  }
+
   .ach-summary { font-size: 13px; opacity: 0.85; margin-bottom: 8px; }
   .ach-summary .count { color: #f9d423; font-weight: 800; font-size: 16px; }
 
@@ -503,6 +530,11 @@
     <span class="header-count" id="achHeaderCount">0</span>
     <button class="ach-close" id="achClose" aria-label="Close achievements">×</button>
   </div>
+  <div class="chapter-tabs">
+    <button class="chapter-tab" data-chapter="1">Chapter 1</button>
+    <button class="chapter-tab" data-chapter="2">Chapter 2</button>
+    <button class="chapter-tab" data-chapter="3">Chapter 3</button>
+  </div>
   <div class="ach-summary">
     Unlocked <span class="count" id="achUnlockedCount">0</span> / <span id="achTotalCount">0</span>
   </div>
@@ -523,6 +555,7 @@ const state = {
     { id: 'turbo',    name: 'Turbo Bot',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0 },
     { id: 'industry', name: '67 Industry',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0 },
     { id: 'empire',   name: '67 Empire',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0 },
+    { id: 'chapter2', name: 'Chapter 2',       desc: 'Unlock Chapter 2', baseCost: 5000000, costMult: 1.30, level: 0 },
   ],
   autoPerSec: 0,
   lastTick: Date.now(),
@@ -560,7 +593,7 @@ if (saved) {
       if (Array.isArray(data.upgrades)) {
         const balanced = {
           power: 1.12, auto: 1.15, mega: 1.18,
-          turbo: 1.20, industry: 1.22, empire: 1.25
+          turbo: 1.20, industry: 1.22, empire: 1.25, chapter2: 1.30
         };
         for (const savedUp of data.upgrades) {
           if (!savedUp || typeof savedUp.id !== 'string') continue;
@@ -1000,6 +1033,13 @@ modalConfirm.addEventListener('click', () => {
 
   resetBtn.textContent = 'Reset! ✓';
   setTimeout(() => { resetBtn.textContent = 'Reset game'; }, 1200);
+});
+
+// Chapter tab buttons (visual only for now)
+document.querySelectorAll('.chapter-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    // No functionality yet — just a visual button.
+  });
 });
 
 // Initial setup
