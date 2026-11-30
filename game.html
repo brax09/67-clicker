@@ -453,6 +453,46 @@
     text-align: right;
   }
 
+  /* ---- group flip controls ---- */
+  .ach .group-flip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .ach .flip-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.75);
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .ach .flip-btn:hover {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border-color: rgba(255,255,255,0.4);
+  }
+  .ach .flip-btn:active { transform: scale(0.92); }
+  .ach .flip-pos {
+    font-size: 10px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.45);
+    min-width: 26px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
   .ach-toast {
     position: fixed;
     left: 50%;
@@ -485,6 +525,7 @@
     .ach-toast { transition: none; }
     .ach-progress .fill { transition: none; }
     .ach .bar .fill { transition: none; }
+    .ach .flip-btn { transition: none; }
   }
 </style>
 </head>
@@ -645,8 +686,9 @@ const fmt = (n) => {
 const displayLevel = (u) => u.level;
 
 // Level used for achievement logic. Power counts as 1 "owned" even at 0,
-// so "First Purchase"/"Full Set"/upgrade-count achievements reflect that
-// the player effectively has Finger Strength from the start.
+// so "Full Set"/upgrade-count achievements reflect that the player
+// effectively has Finger Strength from the start. "First Purchase" still
+// explicitly excludes power, so it only fires on a real (non-power) buy.
 const effectiveLevel = (u) => (u.id === 'power' ? u.level + 1 : u.level);
 
 function recalc() {
@@ -727,26 +769,59 @@ document.addEventListener('visibilitychange', () => {
 
 const FULL_SET_UPGRADE_IDS = ['power', 'auto', 'mega', 'turbo', 'industry', 'empire'];
 
+/*
+ * Achievements are ordered within their group from "first to earn" to
+ * "last to earn". The panel stacks each group into a single card and
+ * lets the player flip through its members. Chapter 2 is a solo group
+ * placed at the very end of the list.
+ */
 const ACHIEVEMENTS = [
-  { id: 'first_click',   icon: '👆', name: 'First Tap',       desc: 'Click the 67 for the first time.',
+  // --- clicks group ---
+  { id: 'first_click',   group: 'clicks', icon: '👆', name: 'First Tap',       desc: 'Click the 67 for the first time.',
     progress: s => ({ current: Math.min(s.clickCount, 1), target: 1 }) },
-  { id: 'clicks_100',    icon: '💯', name: 'Century Clicker', desc: 'Click 100 times.',
+  { id: 'clicks_100',    group: 'clicks', icon: '💯', name: 'Century Clicker', desc: 'Click 100 times.',
     progress: s => ({ current: Math.min(s.clickCount, 100), target: 100 }) },
-  { id: 'clicks_1000',   icon: '🔥', name: 'Thousand Taps',   desc: 'Click 1,000 times.',
+  { id: 'clicks_1000',   group: 'clicks', icon: '🔥', name: 'Thousand Taps',   desc: 'Click 1,000 times.',
     progress: s => ({ current: Math.min(s.clickCount, 1000), target: 1000 }) },
-  { id: 'score_100',     icon: '✨', name: 'Getting Started', desc: 'Reach 100 67s.',
+  { id: 'clicks_10000',  group: 'clicks', icon: '🖱️', name: 'Click Machine',   desc: 'Click 10,000 times.',
+    progress: s => ({ current: Math.min(s.clickCount, 10000), target: 10000 }) },
+
+  // --- score group ---
+  { id: 'score_100',     group: 'score', icon: '✨', name: 'Getting Started', desc: 'Reach 100 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 100), target: 100 }) },
-  { id: 'score_1000',    icon: '💎', name: 'Four Figures',    desc: 'Reach 1,000 67s.',
+  { id: 'score_1000',    group: 'score', icon: '💎', name: 'Four Figures',    desc: 'Reach 1,000 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 1000), target: 1000 }) },
-  { id: 'score_10000',   icon: '👑', name: '67 Royalty',      desc: 'Reach 10,000 67s.',
+  { id: 'score_10000',   group: 'score', icon: '👑', name: '67 Royalty',      desc: 'Reach 10,000 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 10000), target: 10000 }) },
-  // First Purchase counts any upgrade you've actually leveled above 0,
-  // excluding Finger Strength (which is always effectively owned at Lv.0).
-  { id: 'first_upgrade', icon: '🛒', name: 'First Purchase',  desc: 'Buy your first upgrade.',
+  { id: 'score_1m',      group: 'score', icon: '🌟', name: 'Millionaire',      desc: 'Reach 1,000,000 67s.',
+    progress: s => ({ current: Math.min(Math.floor(s.score), 1000000), target: 1000000 }) },
+
+  // --- click power group ---
+  { id: 'click_power_10',group: 'click_power', icon: '💪', name: 'Strong Finger', desc: 'Reach +10 per click.',
+    progress: s => ({ current: Math.min(s.clickPower, 10), target: 10 }) },
+  { id: 'power_50',      group: 'click_power', icon: '✊', name: 'Iron Fist',     desc: 'Reach +50 per click.',
+    progress: s => ({ current: Math.min(s.clickPower, 50), target: 50 }) },
+
+  // --- per-second group ---
+  { id: 'per_sec_10',    group: 'per_sec', icon: '🌊', name: 'Steady Stream', desc: 'Reach +10 per second.',
+    progress: s => ({ current: Math.min(s.autoPerSec, 10), target: 10 }) },
+  { id: 'per_sec_100',   group: 'per_sec', icon: '🌪️', name: 'Turbulence',    desc: 'Reach +100 per second.',
+    progress: s => ({ current: Math.min(s.autoPerSec, 100), target: 100 }) },
+  { id: 'per_sec_500',   group: 'per_sec', icon: '🚀', name: 'Overdrive',     desc: 'Reach +500 per second.',
+    progress: s => ({ current: Math.min(s.autoPerSec, 500), target: 500 }) },
+
+  // --- upgrades group (First Purchase stacks with Investor / Tycoon) ---
+  { id: 'first_upgrade', group: 'upgrades', icon: '🛒', name: 'First Purchase', desc: 'Buy your first upgrade.',
     progress: s => ({ current: s.upgrades.some(u => u.id !== 'power' && u.level > 0) ? 1 : 0, target: 1 }) },
-  { id: 'auto_income',   icon: '⚙️', name: 'Automated',       desc: 'Earn passive income.',
+  { id: 'upgrades_10',   group: 'upgrades', icon: '📈', name: 'Investor',       desc: 'Purchase 10 upgrades total.',
+    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 10), target: 10 }) },
+  { id: 'upgrades_50',   group: 'upgrades', icon: '🏗️', name: 'Tycoon',         desc: 'Purchase 50 upgrades total.',
+    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 50), target: 50 }) },
+
+  // --- solo groups ---
+  { id: 'auto_income',   group: 'auto_income', icon: '⚙️', name: 'Automated', desc: 'Earn passive income.',
     progress: s => ({ current: s.autoPerSec > 0 ? 1 : 0, target: 1 }) },
-  { id: 'all_types',     icon: '🏆', name: 'Full Set',        desc: 'Own at least one of every base upgrade type.',
+  { id: 'all_types',     group: 'full_set', icon: '🏆', name: 'Full Set', desc: 'Own at least one of every base upgrade type.',
     progress: s => ({
       current: FULL_SET_UPGRADE_IDS.filter(id => {
         const u = s.upgrades.find(x => x.id === id);
@@ -754,35 +829,17 @@ const ACHIEVEMENTS = [
       }).length,
       target: FULL_SET_UPGRADE_IDS.length
     }) },
-  { id: 'click_power_10',icon: '💪', name: 'Strong Finger',   desc: 'Reach +10 per click.',
-    progress: s => ({ current: Math.min(s.clickPower, 10), target: 10 }) },
-  { id: 'per_sec_10',    icon: '🌊', name: 'Steady Stream',   desc: 'Reach +10 per second.',
-    progress: s => ({ current: Math.min(s.autoPerSec, 10), target: 10 }) },
-
-  // --- NEW ACHIEVEMENTS ---
-  { id: 'clicks_10000',   icon: '🖱️', name: 'Click Machine',   desc: 'Click 10,000 times.',
-    progress: s => ({ current: Math.min(s.clickCount, 10000), target: 10000 }) },
-  { id: 'score_1m',       icon: '🌟', name: 'Millionaire',      desc: 'Reach 1,000,000 67s.',
-    progress: s => ({ current: Math.min(Math.floor(s.score), 1000000), target: 1000000 }) },
-  { id: 'power_50',       icon: '✊', name: 'Iron Fist',        desc: 'Reach +50 per click.',
-    progress: s => ({ current: Math.min(s.clickPower, 50), target: 50 }) },
-  { id: 'per_sec_100',    icon: '🌪️', name: 'Turbulence',       desc: 'Reach +100 per second.',
-    progress: s => ({ current: Math.min(s.autoPerSec, 100), target: 100 }) },
-  { id: 'per_sec_500',    icon: '🚀', name: 'Overdrive',        desc: 'Reach +500 per second.',
-    progress: s => ({ current: Math.min(s.autoPerSec, 500), target: 500 }) },
-  { id: 'upgrades_10',    icon: '📈', name: 'Investor',         desc: 'Purchase 10 upgrades total.',
-    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 10), target: 10 }) },
-  { id: 'upgrades_50',    icon: '🏗️', name: 'Tycoon',           desc: 'Purchase 50 upgrades total.',
-    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 50), target: 50 }) },
-  { id: 'chapter2_buy',   icon: '📖', name: 'To Be Continued',  desc: 'Unlock Chapter 2.',
-    progress: s => {
-      const c2 = s.upgrades.find(u => u.id === 'chapter2');
-      return { current: c2 && c2.level > 0 ? 1 : 0, target: 1 };
-    } },
-  { id: 'empire_1',       icon: '🏰', name: 'Empire Builder',   desc: 'Own at least 1 67 Empire.',
+  { id: 'empire_1',      group: 'empire', icon: '🏰', name: 'Empire Builder', desc: 'Own at least 1 67 Empire.',
     progress: s => {
       const e = s.upgrades.find(u => u.id === 'empire');
       return { current: Math.min(e ? e.level : 0, 1), target: 1 };
+    } },
+
+  // --- chapter 2 at the very end ---
+  { id: 'chapter2_buy',  group: 'chapter2', icon: '📖', name: 'To Be Continued', desc: 'Unlock Chapter 2.',
+    progress: s => {
+      const c2 = s.upgrades.find(u => u.id === 'chapter2');
+      return { current: c2 && c2.level > 0 ? 1 : 0, target: 1 };
     } },
 ];
 
@@ -868,6 +925,42 @@ const achProgressFill = $('achProgressFill');
 const achBadge = $('achBadge');
 const achHeaderCount = $('achHeaderCount');
 
+/* ---- grouping ---- */
+// Build the ordered list of groups from ACHIEVEMENTS order (first
+// occurrence defines group order). Each group holds its member achievements
+// in declaration order.
+const GROUP_ORDER = [];
+const GROUPS = {};
+for (const a of ACHIEVEMENTS) {
+  const g = a.group || a.id;
+  if (!GROUPS[g]) { GROUPS[g] = []; GROUP_ORDER.push(g); }
+  GROUPS[g].push(a);
+}
+
+// Per-group flip index, persisted for the session (not in localStorage).
+const displayIndex = {};
+
+// Build a card's member order: unclaimed first (in declaration order), then
+// claimed (in declaration order). This means flipping starts on the next
+// thing to earn and ends on what you've already got.
+function orderedMembers(group) {
+  const members = GROUPS[group];
+  const unclaimed = members.filter(a => !unlockedAch[a.id]);
+  const claimed = members.filter(a => unlockedAch[a.id]);
+  return unclaimed.concat(claimed);
+}
+
+// Keep displayIndex in-bounds for every group.
+function normalizeDisplayIndexes() {
+  for (const g of GROUP_ORDER) {
+    const n = GROUPS[g].length;
+    if (n === 0) continue;
+    let idx = displayIndex[g];
+    if (!Number.isInteger(idx) || idx < 0 || idx >= n) idx = 0;
+    displayIndex[g] = idx;
+  }
+}
+
 let achRowRefs = [];
 
 function renderAchievements() {
@@ -875,47 +968,155 @@ function renderAchievements() {
   let count = 0;
   achRowRefs = [];
 
+  // Ensure a flip index exists for every group.
+  normalizeDisplayIndexes();
+
   achListEl.innerHTML = '';
-  for (const a of ACHIEVEMENTS) {
-    const isUnlocked = !!unlockedAch[a.id];
-    if (isUnlocked) count++;
+  for (const g of GROUP_ORDER) {
+    const members = GROUPS[g];
+    if (members.length === 0) continue;
+
+    // Count unlocked members (for the summary + group card state).
+    let groupUnlocked = 0;
+    for (const a of members) if (unlockedAch[a.id]) groupUnlocked++;
+    count += groupUnlocked;
+
+    // Order members so unclaimed ones come first.
+    const ordered = orderedMembers(g);
+
+    // Clamp the stored flip index to the new member count.
+    let idx = displayIndex[g];
+    if (!Number.isInteger(idx) || idx < 0 || idx >= ordered.length) idx = 0;
+    displayIndex[g] = idx;
+
+    const current = ordered[idx];
+    const isUnlocked = !!unlockedAch[current.id];
 
     const div = document.createElement('div');
     div.className = 'ach ' + (isUnlocked ? 'unlocked' : 'locked');
-    div.dataset.id = a.id;
+    div.dataset.id = current.id;
+    div.dataset.group = g;
+
+    const showFlip = ordered.length > 1;
+    const flipHtml = showFlip ? `
+      <div class="group-flip">
+        <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
+        <span class="flip-pos">${idx + 1}/${ordered.length}</span>
+        <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
+      </div>` : '';
 
     let bodyHtml = `
       <div class="ach-top">
-        <div class="icon">${a.icon}</div>
+        <div class="icon">${current.icon}</div>
         <div class="info">
-          <div class="name">${a.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
-          <div class="desc">${a.desc}</div>
+          <div class="name">${current.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
+          <div class="desc">${current.desc}</div>
         </div>
-        <div class="status">${isUnlocked ? '✓' : '🔒'}</div>
+        ${showFlip ? flipHtml : `<div class="status">${isUnlocked ? '✓' : '🔒'}</div>`}
       </div>`;
+
+    // If the group has flip controls, keep the ✓/🔒 alongside them so the
+    // earned state is still visible without hiding the arrows.
+    if (showFlip) {
+      bodyHtml = `
+        <div class="ach-top">
+          <div class="icon">${current.icon}</div>
+          <div class="info">
+            <div class="name">${current.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
+            <div class="desc">${current.desc}</div>
+          </div>
+          <div class="status">${isUnlocked ? '✓' : '🔒'}</div>
+        </div>
+        <div class="bar-wrap">
+          <div class="group-flip">
+            <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
+            <span class="flip-pos">${idx + 1}/${ordered.length}</span>
+            <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
+          </div>
+        </div>`;
+    }
 
     let fill = null;
     let label = null;
 
     if (!isUnlocked) {
-      const p = a.progress(state);
+      const p = current.progress(state);
       const pct = p.target > 0 ? Math.min(100, (p.current / p.target) * 100) : 0;
-      bodyHtml += `
+      bodyHtml = bodyHtml.replace('</div>\n        <div class="bar-wrap">', '</div>\n        <div class="bar-wrap-inner">');
+      // Build bar markup depending on whether flip controls are present.
+      const barHtml = `
         <div class="bar-wrap">
           <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
           <div class="bar-label">${fmt(p.current)}/${fmt(p.target)}</div>
+        </div>`;
+      if (showFlip) {
+        // Replace the flip-only bar-wrap with one that includes the progress bar.
+        bodyHtml = `
+          <div class="ach-top">
+            <div class="icon">${current.icon}</div>
+            <div class="info">
+              <div class="name">${current.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
+              <div class="desc">${current.desc}</div>
+            </div>
+            <div class="status">${isUnlocked ? '✓' : '🔒'}</div>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+            <div class="bar-label">${fmt(p.current)}/${fmt(p.target)}</div>
+          </div>
+          <div class="group-flip">
+            <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
+            <span class="flip-pos">${idx + 1}/${ordered.length}</span>
+            <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
+          </div>`;
+      } else {
+        bodyHtml += barHtml;
+      }
+    } else if (showFlip) {
+      // Unlocked member in a flippable group: still show the arrows.
+      bodyHtml = `
+        <div class="ach-top">
+          <div class="icon">${current.icon}</div>
+          <div class="info">
+            <div class="name">${current.name} <span class="badge">UNLOCKED</span></div>
+            <div class="desc">${current.desc}</div>
+          </div>
+          <div class="status">✓</div>
+        </div>
+        <div class="group-flip">
+          <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
+          <span class="flip-pos">${idx + 1}/${ordered.length}</span>
+          <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
         </div>`;
     }
 
     div.innerHTML = bodyHtml;
     achListEl.appendChild(div);
 
-    if (!isUnlocked) {
-      fill = div.querySelector('.bar .fill');
-      label = div.querySelector('.bar-label');
+    fill = div.querySelector('.bar .fill');
+    label = div.querySelector('.bar-label');
+
+    // Wire flip arrows.
+    const prevBtn = div.querySelector('.flip-prev');
+    const nextBtn = div.querySelector('.flip-next');
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const n = orderedMembers(g).length;
+        displayIndex[g] = (displayIndex[g] - 1 + n) % n;
+        renderAchievements();
+      });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const n = orderedMembers(g).length;
+        displayIndex[g] = (displayIndex[g] + 1) % n;
+        renderAchievements();
+      });
     }
 
-    achRowRefs.push({ ach: a, unlocked: isUnlocked, fill, label });
+    achRowRefs.push({ ach: current, group: g, unlocked: isUnlocked, fill, label });
   }
 
   achUnlockedCountEl.textContent = count;
@@ -926,6 +1127,9 @@ function renderAchievements() {
 }
 
 function refreshAchievementProgress() {
+  // Progress bars can be refreshed in place without a full re-render,
+  // but group ordering depends on unlocked state, so a full render is
+  // simplest and cheap enough here.
   for (let i = 0; i < achRowRefs.length; i++) {
     const ref = achRowRefs[i];
     if (ref.unlocked) continue;
