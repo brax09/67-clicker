@@ -130,8 +130,6 @@
       }
 
       // ----- 2. APPLY SHARED CONTINUOUS GRADIENT -----
-      // Reassigns background slices and (only the first time) animation delays,
-      // so a resize doesn't restart the ripple wave (fix #2).
       let gradientApplied = false;
 
       function applyGradient() {
@@ -151,8 +149,6 @@
             span.style.backgroundClip = 'text';
             span.style.color = 'transparent';
 
-            // Only set the stagger delay once, so resize/orientation changes
-            // don't restart the wave (fix #2).
             if (!gradientApplied) {
               span.style.animationDelay = `${index * 0.12}s`;
             }
@@ -162,9 +158,7 @@
         });
       }
 
-      // ----- 1. FONT-READY SAFETY NET (fix #1) -----
-      // Apply as soon as fonts are ready, but guarantee the gradient is applied
-      // even if document.fonts.ready never resolves (some in-app browsers).
+      // ----- 1. FONT-READY SAFETY NET -----
       let applied = false;
       function ensureGradient() {
         if (applied) return;
@@ -175,25 +169,20 @@
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(ensureGradient).catch(ensureGradient);
       }
-      // Fallback: apply regardless after a short delay if fonts never resolve.
       setTimeout(ensureGradient, 1500);
 
-      // Re-apply on resize/orientation change so the gradient stays aligned.
       let resizeTimer;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(applyGradient, 120);
       });
 
-      // ----- 3 & 4. FALLING 67s (reduced-motion + WAAPI guard) -----
+      // ----- 3 & 4. FALLING 67s -----
       (function falling67() {
-        // Respect reduced-motion: skip the falling background entirely (fix #3).
         const prefersReduced = window.matchMedia &&
           window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReduced) return;
 
-        // Guard: if Web Animations API is unavailable, skip the background
-        // instead of throwing and leaving a console error (fix #4).
         const testEl = document.createElement('div');
         if (typeof testEl.animate !== 'function') return;
 
@@ -235,8 +224,6 @@
           layer.appendChild(el);
         }
 
-        // ----- 5. PAUSE FALLING ANIMATIONS WHEN TAB IS HIDDEN -----
-        // Saves battery/CPU on mobile; resumes seamlessly on return.
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
             for (const a of anims) a.pause();
@@ -245,6 +232,111 @@
           }
         });
       })();
+
+      // ----- 6. "67!" SOUND EFFECT -----
+      // Synthesized shout using Web Audio (no external files). A short
+      // "six" tone glides up into a punchy "seven" burst, then cuts off.
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function play67Sound() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        // Master gain envelope — punchy attack, quick decay.
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.exponentialRampToValueAtTime(0.6, now + 0.02);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        master.connect(ctx.destination);
+
+        // A gentle lowpass to keep it from being harsh.
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2600, now);
+        lp.frequency.exponentialRampToValueAtTime(900, now + 0.5);
+        lp.Q.value = 0.8;
+        lp.connect(master);
+
+        // --- "SIX" — quick rising blip ---
+        const six = ctx.createOscillator();
+        six.type = 'sawtooth';
+        six.frequency.setValueAtTime(220, now);
+        six.frequency.exponentialRampToValueAtTime(440, now + 0.12);
+        const sixGain = ctx.createGain();
+        sixGain.gain.setValueAtTime(0.0001, now);
+        sixGain.gain.exponentialRampToValueAtTime(0.5, now + 0.015);
+        sixGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        six.connect(sixGain);
+        sixGain.connect(lp);
+        six.start(now);
+        six.stop(now + 0.16);
+
+        // --- "SEVEN" — falling, punchier burst ---
+        const seven = ctx.createOscillator();
+        seven.type = 'square';
+        seven.frequency.setValueAtTime(660, now + 0.14);
+        seven.frequency.exponentialRampToValueAtTime(330, now + 0.5);
+        const sevenGain = ctx.createGain();
+        sevenGain.gain.setValueAtTime(0.0001, now + 0.14);
+        sevenGain.gain.exponentialRampToValueAtTime(0.45, now + 0.17);
+        sevenGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+        seven.connect(sevenGain);
+        sevenGain.connect(lp);
+        seven.start(now + 0.14);
+        seven.stop(now + 0.55);
+
+        // Slight detuned copy of "seven" for thickness.
+        const seven2 = ctx.createOscillator();
+        seven2.type = 'sawtooth';
+        seven2.frequency.setValueAtTime(670, now + 0.14);
+        seven2.frequency.exponentialRampToValueAtTime(335, now + 0.5);
+        const seven2Gain = ctx.createGain();
+        seven2Gain.gain.setValueAtTime(0.0001, now + 0.14);
+        seven2Gain.gain.exponentialRampToValueAtTime(0.25, now + 0.17);
+        seven2Gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
+        seven2.connect(seven2Gain);
+        seven2Gain.connect(lp);
+        seven2.start(now + 0.14);
+        seven2.stop(now + 0.55);
+      }
+
+      // Play on click anywhere except the START button.
+      document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#startBtn')) return;
+        play67Sound();
+      }, true);
+
+      // Also support touch taps (touchstart fires before click; use it for
+      // lower latency on mobile, but guard against double-firing by only
+      // playing on touchstart and letting the click listener skip touch-
+      // derived clicks).
+      let lastTouchTime = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (e.target && e.target.closest && e.target.closest('#startBtn')) return;
+        lastTouchTime = Date.now();
+        play67Sound();
+      }, { capture: true, passive: true });
+
+      // Stop the click handler from double-playing when a tap just fired.
+      document.addEventListener('click', (e) => {
+        if (Date.now() - lastTouchTime < 600) return;
+        if (e.target && e.target.closest && e.target.closest('#startBtn')) return;
+        play67Sound();
+      });
     })();
   </script>
 
