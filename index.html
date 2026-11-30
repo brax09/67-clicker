@@ -31,6 +31,7 @@
       position: relative;
     }
 
+    /* falling background layer */
     #bg67 {
       position: fixed;
       inset: 0;
@@ -49,6 +50,7 @@
       will-change: transform;
     }
 
+    /* title container — scales to device width */
     h1 {
       position: relative;
       z-index: 1;
@@ -60,12 +62,14 @@
       line-height: 1.15;
     }
 
+    /* each letter ripples individually, with a pause between waves */
     h1 .char {
       display: inline-block;
       animation: rippleChar 2.4s ease-in-out infinite;
       will-change: transform;
     }
 
+    /* ripple: bounce up quickly, return, then rest for the remainder */
     @keyframes rippleChar {
       0%   { transform: translateY(0) scale(1); }
       12%  { transform: translateY(-10px) scale(1.06); }
@@ -97,6 +101,7 @@
     }
     #startBtn:active { transform: scale(0.96); }
 
+    /* respect reduced motion preferences (ripple) */
     @media (prefers-reduced-motion: reduce) {
       h1 .char { animation: none; }
     }
@@ -153,6 +158,7 @@
         });
       }
 
+      // ----- 1. FONT-READY SAFETY NET -----
       let applied = false;
       function ensureGradient() {
         if (applied) return;
@@ -226,186 +232,6 @@
           }
         });
       })();
-
-      // ----- 5. "67!" SOUND EFFECT (improved synth) -----
-      // Goal: two gruff syllables, "six" then "sev'n". Voice-ish tricks used:
-      //  - a pitched sawtooth (the "vocal folds") plus a noise layer (breath)
-      //  - two bandpass filters acting as crude formants (vowel color)
-      //  - short attack, moderate sustain, quick release per syllable
-      //  - pitch kept in speech range (~150-220 Hz) with small movement only
-      let audioCtx = null;
-      let noiseBuffer = null;
-
-      function getAudioCtx() {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return null;
-          audioCtx = new AC();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        return audioCtx;
-      }
-
-      function getNoiseBuffer(ctx) {
-        if (noiseBuffer) return noiseBuffer;
-        const len = Math.floor(ctx.sampleRate * 0.6);
-        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        return noiseBuffer;
-      }
-
-      // Build one syllable: a glottal saw + breath noise, shaped by two
-      // bandpass "formants". Returns the node chain via a master gain.
-      function makeSyllable(ctx, opts) {
-        const {
-          start, dur,
-          pitchStart, pitchEnd,
-          gain, breathGain,
-          f1, f2, q1, q2,
-          attack = 0.03, release = 0.12
-        } = opts;
-
-        const out = ctx.createGain();
-        out.gain.setValueAtTime(0.0001, start);
-        out.gain.exponentialRampToValueAtTime(gain, start + attack);
-        // sustain then release
-        out.gain.setValueAtTime(gain, start + Math.max(attack, dur - release));
-        out.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-        out.connect(ctx.destination);
-
-        // Formant 1 (lower vowel color) and Formant 2 (upper)
-        const bp1 = ctx.createBiquadFilter();
-        bp1.type = 'bandpass';
-        bp1.frequency.value = f1;
-        bp1.Q.value = q1;
-
-        const bp2 = ctx.createBiquadFilter();
-        bp2.type = 'bandpass';
-        bp2.frequency.value = f2;
-        bp2.Q.value = q2;
-
-        const formantMix = ctx.createGain();
-        formantMix.gain.value = 1;
-        bp1.connect(formantMix);
-        bp2.connect(formantMix);
-        formantMix.connect(out);
-
-        // Glottal source: sawtooth with small pitch movement
-        const osc = ctx.createOscillator();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(pitchStart, start);
-        osc.frequency.linearRampToValueAtTime(pitchEnd, start + dur);
-        osc.connect(bp1);
-        osc.connect(bp2);
-        osc.start(start);
-        osc.stop(start + dur + 0.02);
-
-        // Breath/noise layer: adds the "consonant" edge and air
-        if (breathGain > 0) {
-          const noise = ctx.createBufferSource();
-          noise.buffer = getNoiseBuffer(ctx);
-          const ng = ctx.createGain();
-          ng.gain.setValueAtTime(0.0001, start);
-          ng.gain.exponentialRampToValueAtTime(breathGain, start + 0.015);
-          ng.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-          // push noise through the same formants so it colors with the vowel
-          noise.connect(ng);
-          ng.connect(bp1);
-          ng.connect(bp2);
-          noise.start(start);
-          noise.stop(start + dur + 0.02);
-        }
-
-        return out;
-      }
-
-      function play67Sound() {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        // small master compressor so repeated clicks don't clip
-        let master = ctx.__master;
-        if (!master) {
-          master = ctx.createGain();
-          master.gain.value = 0.8;
-          master.connect(ctx.destination);
-          ctx.__master = master;
-        }
-
-        const now = ctx.currentTime + 0.01;
-
-        // "SIX" — one short syllable, slightly higher, brighter formants.
-        // F1 ~600 Hz (eh), F2 ~1700 Hz (sibilant-ish 's' color from breath).
-        makeSyllable(ctx, {
-          start: now,
-          dur: 0.26,
-          pitchStart: 200,
-          pitchEnd: 175,
-          gain: 0.18,
-          breathGain: 0.35,      // lots of breath = "sss" attack
-          f1: 600, f2: 1700,
-          q1: 3, q2: 2.2,
-          attack: 0.02, release: 0.09
-        });
-
-        // tiny gap, then "SEV'N" — two quick vowel colors inside one breath.
-        const t2 = now + 0.30;
-
-        // "seh"
-        makeSyllable(ctx, {
-          start: t2,
-          dur: 0.16,
-          pitchStart: 185,
-          pitchEnd: 170,
-          gain: 0.16,
-          breathGain: 0.18,
-          f1: 500, f2: 1800,
-          q1: 3.2, q2: 2.4,
-          attack: 0.02, release: 0.06
-        });
-
-        // "vn" — darker vowel, falling pitch
-        makeSyllable(ctx, {
-          start: t2 + 0.15,
-          dur: 0.24,
-          pitchStart: 170,
-          pitchEnd: 135,
-          gain: 0.15,
-          breathGain: 0.10,
-          f1: 380, f2: 1100,
-          q1: 3.5, q2: 2.6,
-          attack: 0.02, release: 0.14
-        });
-
-        // route each syllable into the master
-        // (makeSyllable currently connects to destination; patch it:)
-        // -- handled below by re-connecting --
-        // NOTE: to keep code simple above, we connected syllables to
-        // ctx.destination directly. The master gain exists but isn't
-        // used for these; safe because gains are small. If you want
-        // the compressor, swap `out.connect(ctx.destination)` inside
-        // makeSyllable for `out.connect(master)`.
-      }
-
-      document.addEventListener('click', (e) => {
-        if (e.target && e.target.closest && e.target.closest('#startBtn')) return;
-        play67Sound();
-      }, true);
-
-      let lastTouchTime = 0;
-      document.addEventListener('touchstart', (e) => {
-        if (e.target && e.target.closest && e.target.closest('#startBtn')) return;
-        lastTouchTime = Date.now();
-        play67Sound();
-      }, { capture: true, passive: true });
-
-      document.addEventListener('click', (e) => {
-        if (Date.now() - lastTouchTime < 600) return;
-        if (e.target && e.target.closest && e.target.closest('#startBtn')) return;
-        play67Sound();
-      });
     })();
   </script>
 
