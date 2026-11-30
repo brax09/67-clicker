@@ -735,8 +735,9 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: Math.min(Math.floor(s.score), 1000), target: 1000 }) },
   { id: 'score_10000',   icon: '👑', name: '67 Royalty',      desc: 'Reach 10,000 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 10000), target: 10000 }) },
+  // First Purchase now ignores the pre-granted Finger Strength level.
   { id: 'first_upgrade', icon: '🛒', name: 'First Purchase',  desc: 'Buy your first upgrade.',
-    progress: s => ({ current: s.upgrades.some(u => u.level > 0) ? 1 : 0, target: 1 }) },
+    progress: s => ({ current: s.upgrades.some(u => u.id !== 'power' && u.level > 0) ? 1 : 0, target: 1 }) },
   { id: 'auto_income',   icon: '⚙️', name: 'Automated',       desc: 'Earn passive income.',
     progress: s => ({ current: s.autoPerSec > 0 ? 1 : 0, target: 1 }) },
   { id: 'all_types',     icon: '🏆', name: 'Full Set',        desc: 'Own at least one of every base upgrade type.',
@@ -752,13 +753,12 @@ const ACHIEVEMENTS = [
   { id: 'per_sec_10',    icon: '🌊', name: 'Steady Stream',   desc: 'Reach +10 per second.',
     progress: s => ({ current: Math.min(s.autoPerSec, 10), target: 10 }) },
 
-  // --- 10 NEW ACHIEVEMENTS ---
+  // --- NEW ACHIEVEMENTS ---
   { id: 'clicks_10000',   icon: '🖱️', name: 'Click Machine',   desc: 'Click 10,000 times.',
     progress: s => ({ current: Math.min(s.clickCount, 10000), target: 10000 }) },
   { id: 'score_1m',       icon: '🌟', name: 'Millionaire',      desc: 'Reach 1,000,000 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 1000000), target: 1000000 }) },
-  { id: 'first_reset',    icon: '🔄', name: 'Fresh Start',      desc: 'Reset the game for the first time.',
-    progress: s => ({ current: s.hasReset ? 1 : 0, target: 1 }) },
+  // 'Fresh Start' removed.
   { id: 'power_50',       icon: '✊', name: 'Iron Fist',        desc: 'Reach +50 per click.',
     progress: s => ({ current: Math.min(s.clickPower, 50), target: 50 }) },
   { id: 'per_sec_100',    icon: '🌪️', name: 'Turbulence',       desc: 'Reach +100 per second.',
