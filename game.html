@@ -621,6 +621,12 @@ if (saved) {
 
 if (!Number.isFinite(state.score) || state.score < 0) state.score = 0;
 
+// --- Ensure Finger Strength starts at level 1 ---
+const powerUpgrade = state.upgrades.find(u => u.id === 'power');
+if (powerUpgrade && powerUpgrade.level < 1) {
+  powerUpgrade.level = 1;
+}
+
 const $ = (id) => document.getElementById(id);
 const scoreEl = $('score');
 const perClickEl = $('perClick');
@@ -667,7 +673,8 @@ function render() {
     const div = document.createElement('div');
     div.className = 'upgrade' + (affordable ? '' : ' locked');
     div.dataset.id = u.id;
-    const levelLabel = maxed ? 'MAX' : 'Lv.' + u.level;
+    // Chapter 2 has no level display, just its name
+    const levelLabel = (u.id === 'chapter2') ? '' : (maxed ? 'MAX' : 'Lv.' + u.level);
     const costLabel = maxed ? 'MAX' : fmt(cost);
     div.innerHTML = `
       <div class="info">
@@ -744,6 +751,34 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: Math.min(s.clickPower, 10), target: 10 }) },
   { id: 'per_sec_10',    icon: '🌊', name: 'Steady Stream',   desc: 'Reach +10 per second.',
     progress: s => ({ current: Math.min(s.autoPerSec, 10), target: 10 }) },
+
+  // --- 10 NEW ACHIEVEMENTS ---
+  { id: 'clicks_10000',   icon: '🖱️', name: 'Click Machine',   desc: 'Click 10,000 times.',
+    progress: s => ({ current: Math.min(s.clickCount, 10000), target: 10000 }) },
+  { id: 'score_1m',       icon: '🌟', name: 'Millionaire',      desc: 'Reach 1,000,000 67s.',
+    progress: s => ({ current: Math.min(Math.floor(s.score), 1000000), target: 1000000 }) },
+  { id: 'first_reset',    icon: '🔄', name: 'Fresh Start',      desc: 'Reset the game for the first time.',
+    progress: s => ({ current: s.hasReset ? 1 : 0, target: 1 }) },
+  { id: 'power_50',       icon: '✊', name: 'Iron Fist',        desc: 'Reach +50 per click.',
+    progress: s => ({ current: Math.min(s.clickPower, 50), target: 50 }) },
+  { id: 'per_sec_100',    icon: '🌪️', name: 'Turbulence',       desc: 'Reach +100 per second.',
+    progress: s => ({ current: Math.min(s.autoPerSec, 100), target: 100 }) },
+  { id: 'per_sec_500',    icon: '🚀', name: 'Overdrive',        desc: 'Reach +500 per second.',
+    progress: s => ({ current: Math.min(s.autoPerSec, 500), target: 500 }) },
+  { id: 'upgrades_10',    icon: '📈', name: 'Investor',         desc: 'Purchase 10 upgrades total.',
+    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + u.level, 0), 10), target: 10 }) },
+  { id: 'upgrades_50',    icon: '🏗️', name: 'Tycoon',           desc: 'Purchase 50 upgrades total.',
+    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + u.level, 0), 50), target: 50 }) },
+  { id: 'chapter2_buy',   icon: '📖', name: 'To Be Continued',  desc: 'Unlock Chapter 2.',
+    progress: s => {
+      const c2 = s.upgrades.find(u => u.id === 'chapter2');
+      return { current: c2 && c2.level > 0 ? 1 : 0, target: 1 };
+    } },
+  { id: 'empire_1',       icon: '🏰', name: 'Empire Builder',   desc: 'Own at least 1 67 Empire.',
+    progress: s => {
+      const e = s.upgrades.find(u => u.id === 'empire');
+      return { current: Math.min(e ? e.level : 0, 1), target: 1 };
+    } },
 ];
 
 let unlockedAch = {};
@@ -1052,6 +1087,10 @@ modalConfirm.addEventListener('click', () => {
   state.hasReset = true;
   state.lastTick = Date.now();
   for (const u of state.upgrades) u.level = 0;
+
+  // --- Finger Strength starts at level 1 after reset ---
+  const pwr = state.upgrades.find(u => u.id === 'power');
+  if (pwr) pwr.level = 1;
 
   clearToastQueue();
 
