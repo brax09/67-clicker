@@ -380,6 +380,12 @@
     padding: 10px 12px;
     transition: background 0.15s, border-color 0.15s;
     flex-shrink: 0;
+    /* Fixed min-height so locked and unlocked cards match. The locked card
+       has a progress bar; the unlocked card pads the bottom instead. */
+    min-height: 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
   }
   .ach.unlocked {
     border-color: rgba(249,212,35,0.5);
@@ -425,11 +431,20 @@
   .ach .status { font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.3); flex-shrink: 0; }
   .ach.unlocked .status { color: #f9d423; }
 
+  /* Spacer that reserves the height of the progress bar + label on
+     unlocked cards so every card has the same height. */
+  .ach .progress-spacer {
+    height: 5px;
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+
   .ach .bar-wrap {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-top: 8px;
+    height: 13px;
   }
   .ach .bar {
     flex: 1;
@@ -774,6 +789,9 @@ const FULL_SET_UPGRADE_IDS = ['power', 'auto', 'mega', 'turbo', 'industry', 'emp
  * "last to earn". The panel stacks each group into a single card and
  * lets the player flip through its members. Chapter 2 is a solo group
  * placed at the very end of the list.
+ *
+ * Group order is defined by first appearance, so "Automated" (auto_income)
+ * is declared before "Strong Finger" (click_power) to appear above it.
  */
 const ACHIEVEMENTS = [
   // --- clicks group ---
@@ -795,6 +813,10 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: Math.min(Math.floor(s.score), 10000), target: 10000 }) },
   { id: 'score_1m',      group: 'score', icon: '🌟', name: 'Millionaire',      desc: 'Reach 1,000,000 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 1000000), target: 1000000 }) },
+
+  // --- automated (solo) declared before click_power so it stacks above it ---
+  { id: 'auto_income',   group: 'auto_income', icon: '⚙️', name: 'Automated', desc: 'Earn passive income.',
+    progress: s => ({ current: s.autoPerSec > 0 ? 1 : 0, target: 1 }) },
 
   // --- click power group ---
   { id: 'click_power_10',group: 'click_power', icon: '💪', name: 'Strong Finger', desc: 'Reach +10 per click.',
@@ -819,8 +841,6 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 50), target: 50 }) },
 
   // --- solo groups ---
-  { id: 'auto_income',   group: 'auto_income', icon: '⚙️', name: 'Automated', desc: 'Earn passive income.',
-    progress: s => ({ current: s.autoPerSec > 0 ? 1 : 0, target: 1 }) },
   { id: 'all_types',     group: 'full_set', icon: '🏆', name: 'Full Set', desc: 'Own at least one of every base upgrade type.',
     progress: s => ({
       current: FULL_SET_UPGRADE_IDS.filter(id => {
@@ -998,103 +1018,45 @@ function renderAchievements() {
     div.dataset.group = g;
 
     const showFlip = ordered.length > 1;
+
+    // Build the progress bar (locked) or a spacer of equal height (unlocked).
+    let progressHtml;
+    if (!isUnlocked) {
+      const p = current.progress(state);
+      const pct = p.target > 0 ? Math.min(100, (p.current / p.target) * 100) : 0;
+      progressHtml = `
+        <div class="bar-wrap">
+          <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+          <div class="bar-label">${fmt(p.current)}/${fmt(p.target)}</div>
+        </div>`;
+    } else {
+      // Reserve the same height as the progress bar so cards stay uniform.
+      progressHtml = `<div class="progress-spacer"></div>`;
+    }
+
+    // Flip controls live in the top-right when the group has multiple members.
     const flipHtml = showFlip ? `
       <div class="group-flip">
         <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
         <span class="flip-pos">${idx + 1}/${ordered.length}</span>
         <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
-      </div>` : '';
+      </div>` : `<div class="status">${isUnlocked ? '✓' : '🔒'}</div>`;
 
-    let bodyHtml = `
+    div.innerHTML = `
       <div class="ach-top">
         <div class="icon">${current.icon}</div>
         <div class="info">
           <div class="name">${current.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
           <div class="desc">${current.desc}</div>
         </div>
-        ${showFlip ? flipHtml : `<div class="status">${isUnlocked ? '✓' : '🔒'}</div>`}
-      </div>`;
+        ${flipHtml}
+      </div>
+      ${progressHtml}`;
 
-    // If the group has flip controls, keep the ✓/🔒 alongside them so the
-    // earned state is still visible without hiding the arrows.
-    if (showFlip) {
-      bodyHtml = `
-        <div class="ach-top">
-          <div class="icon">${current.icon}</div>
-          <div class="info">
-            <div class="name">${current.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
-            <div class="desc">${current.desc}</div>
-          </div>
-          <div class="status">${isUnlocked ? '✓' : '🔒'}</div>
-        </div>
-        <div class="bar-wrap">
-          <div class="group-flip">
-            <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
-            <span class="flip-pos">${idx + 1}/${ordered.length}</span>
-            <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
-          </div>
-        </div>`;
-    }
-
-    let fill = null;
-    let label = null;
-
-    if (!isUnlocked) {
-      const p = current.progress(state);
-      const pct = p.target > 0 ? Math.min(100, (p.current / p.target) * 100) : 0;
-      bodyHtml = bodyHtml.replace('</div>\n        <div class="bar-wrap">', '</div>\n        <div class="bar-wrap-inner">');
-      // Build bar markup depending on whether flip controls are present.
-      const barHtml = `
-        <div class="bar-wrap">
-          <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-          <div class="bar-label">${fmt(p.current)}/${fmt(p.target)}</div>
-        </div>`;
-      if (showFlip) {
-        // Replace the flip-only bar-wrap with one that includes the progress bar.
-        bodyHtml = `
-          <div class="ach-top">
-            <div class="icon">${current.icon}</div>
-            <div class="info">
-              <div class="name">${current.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
-              <div class="desc">${current.desc}</div>
-            </div>
-            <div class="status">${isUnlocked ? '✓' : '🔒'}</div>
-          </div>
-          <div class="bar-wrap">
-            <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-            <div class="bar-label">${fmt(p.current)}/${fmt(p.target)}</div>
-          </div>
-          <div class="group-flip">
-            <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
-            <span class="flip-pos">${idx + 1}/${ordered.length}</span>
-            <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
-          </div>`;
-      } else {
-        bodyHtml += barHtml;
-      }
-    } else if (showFlip) {
-      // Unlocked member in a flippable group: still show the arrows.
-      bodyHtml = `
-        <div class="ach-top">
-          <div class="icon">${current.icon}</div>
-          <div class="info">
-            <div class="name">${current.name} <span class="badge">UNLOCKED</span></div>
-            <div class="desc">${current.desc}</div>
-          </div>
-          <div class="status">✓</div>
-        </div>
-        <div class="group-flip">
-          <button class="flip-btn flip-prev" aria-label="Previous achievement">‹</button>
-          <span class="flip-pos">${idx + 1}/${ordered.length}</span>
-          <button class="flip-btn flip-next" aria-label="Next achievement">›</button>
-        </div>`;
-    }
-
-    div.innerHTML = bodyHtml;
     achListEl.appendChild(div);
 
-    fill = div.querySelector('.bar .fill');
-    label = div.querySelector('.bar-label');
+    const fill = div.querySelector('.bar .fill');
+    const label = div.querySelector('.bar-label');
 
     // Wire flip arrows.
     const prevBtn = div.querySelector('.flip-prev');
@@ -1127,9 +1089,6 @@ function renderAchievements() {
 }
 
 function refreshAchievementProgress() {
-  // Progress bars can be refreshed in place without a full re-render,
-  // but group ordering depends on unlocked state, so a full render is
-  // simplest and cheap enough here.
   for (let i = 0; i < achRowRefs.length; i++) {
     const ref = achRowRefs[i];
     if (ref.unlocked) continue;
