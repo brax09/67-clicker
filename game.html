@@ -621,11 +621,9 @@ if (saved) {
 
 if (!Number.isFinite(state.score) || state.score < 0) state.score = 0;
 
-// --- Ensure Finger Strength starts at level 1 ---
-const powerUpgrade = state.upgrades.find(u => u.id === 'power');
-if (powerUpgrade && powerUpgrade.level < 1) {
-  powerUpgrade.level = 1;
-}
+// Finger Strength is kept at level 0 in state; its bonus is the base +1
+// click power (clickPower = 1 + lvl.power + mega*5). Achievements that should
+// treat it as "owned" use effectiveLevel() below, which adds +1 for power.
 
 const $ = (id) => document.getElementById(id);
 const scoreEl = $('score');
@@ -642,6 +640,14 @@ const fmt = (n) => {
   if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
   return Math.floor(n);
 };
+
+// Displayed level for the UI. Power shows its raw level (0 at start).
+const displayLevel = (u) => u.level;
+
+// Level used for achievement logic. Power counts as 1 "owned" even at 0,
+// so "First Purchase"/"Full Set"/upgrade-count achievements reflect that
+// the player effectively has Finger Strength from the start.
+const effectiveLevel = (u) => (u.id === 'power' ? u.level + 1 : u.level);
 
 function recalc() {
   const lvl = Object.fromEntries(state.upgrades.map(u => [u.id, u.level]));
@@ -673,8 +679,7 @@ function render() {
     const div = document.createElement('div');
     div.className = 'upgrade' + (affordable ? '' : ' locked');
     div.dataset.id = u.id;
-    // Chapter 2 has no level display, just its name
-    const levelLabel = (u.id === 'chapter2') ? '' : (maxed ? 'MAX' : 'Lv.' + u.level);
+    const levelLabel = (u.id === 'chapter2') ? '' : (maxed ? 'MAX' : 'Lv.' + displayLevel(u));
     const costLabel = maxed ? 'MAX' : fmt(cost);
     div.innerHTML = `
       <div class="info">
@@ -735,7 +740,8 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: Math.min(Math.floor(s.score), 1000), target: 1000 }) },
   { id: 'score_10000',   icon: '👑', name: '67 Royalty',      desc: 'Reach 10,000 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 10000), target: 10000 }) },
-  // First Purchase now ignores the pre-granted Finger Strength level.
+  // First Purchase counts any upgrade you've actually leveled above 0,
+  // excluding Finger Strength (which is always effectively owned at Lv.0).
   { id: 'first_upgrade', icon: '🛒', name: 'First Purchase',  desc: 'Buy your first upgrade.',
     progress: s => ({ current: s.upgrades.some(u => u.id !== 'power' && u.level > 0) ? 1 : 0, target: 1 }) },
   { id: 'auto_income',   icon: '⚙️', name: 'Automated',       desc: 'Earn passive income.',
@@ -744,7 +750,7 @@ const ACHIEVEMENTS = [
     progress: s => ({
       current: FULL_SET_UPGRADE_IDS.filter(id => {
         const u = s.upgrades.find(x => x.id === id);
-        return u && u.level > 0;
+        return u && effectiveLevel(u) > 0;
       }).length,
       target: FULL_SET_UPGRADE_IDS.length
     }) },
@@ -758,7 +764,6 @@ const ACHIEVEMENTS = [
     progress: s => ({ current: Math.min(s.clickCount, 10000), target: 10000 }) },
   { id: 'score_1m',       icon: '🌟', name: 'Millionaire',      desc: 'Reach 1,000,000 67s.',
     progress: s => ({ current: Math.min(Math.floor(s.score), 1000000), target: 1000000 }) },
-  // 'Fresh Start' removed.
   { id: 'power_50',       icon: '✊', name: 'Iron Fist',        desc: 'Reach +50 per click.',
     progress: s => ({ current: Math.min(s.clickPower, 50), target: 50 }) },
   { id: 'per_sec_100',    icon: '🌪️', name: 'Turbulence',       desc: 'Reach +100 per second.',
@@ -766,9 +771,9 @@ const ACHIEVEMENTS = [
   { id: 'per_sec_500',    icon: '🚀', name: 'Overdrive',        desc: 'Reach +500 per second.',
     progress: s => ({ current: Math.min(s.autoPerSec, 500), target: 500 }) },
   { id: 'upgrades_10',    icon: '📈', name: 'Investor',         desc: 'Purchase 10 upgrades total.',
-    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + u.level, 0), 10), target: 10 }) },
+    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 10), target: 10 }) },
   { id: 'upgrades_50',    icon: '🏗️', name: 'Tycoon',           desc: 'Purchase 50 upgrades total.',
-    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + u.level, 0), 50), target: 50 }) },
+    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 50), target: 50 }) },
   { id: 'chapter2_buy',   icon: '📖', name: 'To Be Continued',  desc: 'Unlock Chapter 2.',
     progress: s => {
       const c2 = s.upgrades.find(u => u.id === 'chapter2');
@@ -1087,10 +1092,6 @@ modalConfirm.addEventListener('click', () => {
   state.hasReset = true;
   state.lastTick = Date.now();
   for (const u of state.upgrades) u.level = 0;
-
-  // --- Finger Strength starts at level 1 after reset ---
-  const pwr = state.upgrades.find(u => u.id === 'power');
-  if (pwr) pwr.level = 1;
 
   clearToastQueue();
 
