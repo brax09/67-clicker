@@ -50,7 +50,7 @@
     #clickBtn {
       grid-area: main;
       align-self: center;
-      margin: 0;
+      margin: 76px 0 0;
     }
 
     .shop {
@@ -82,6 +82,43 @@
   .score { font-size: clamp(24px, 7vw, 30px); font-weight: 800; color: #f9d423; }
   .per-click { font-size: 14px; opacity: 0.8; }
   .per-sec { font-size: 14px; opacity: 0.8; }
+  .stage-card { width:min(96vw,620px); margin:14px auto 0; padding:16px 18px; text-align:left; border:1px solid rgba(249,212,35,.28); border-radius:12px; background:rgba(255,255,255,.07); }
+  .stage-heading,.stage-meta { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .stage-heading { font-size:15px; font-weight:800; color:#f9d423; }
+  .stage-meta { margin-top:8px; font-size:12px; opacity:.72; }
+  .stage-track { height:7px; margin-top:9px; background:rgba(255,255,255,.12); border-radius:8px; overflow:hidden; }
+  #stageFill { width:0; height:100%; background:linear-gradient(90deg,#f9d423,#ff4e50); transition:width .3s ease; }
+  .chapter-tab.active { color:#1a1a2e; background:#f9d423; border-color:#f9d423; }
+
+  body { transition: background 0.7s ease; }
+  body[data-stage="1"] { background: linear-gradient(160deg,#1a1a2e,#16213e 60%,#0f3460); }
+  body[data-stage="2"] { background: linear-gradient(160deg,#172b4d,#1b4965 60%,#087e8b); }
+  body[data-stage="3"] { background: linear-gradient(160deg,#241b3b,#3b2f63 60%,#6b4c8a); }
+  body[data-stage="4"] { background: linear-gradient(160deg,#30203f,#663f5b 60%,#a45a52); }
+  body[data-stage="5"] { background: linear-gradient(160deg,#20243b,#394867 60%,#547a9a); }
+  body[data-stage="6"] { background: linear-gradient(160deg,#102b2b,#1d5c63 60%,#3a8d83); }
+  body[data-stage="7"] { background: linear-gradient(160deg,#2c1e16,#654321 60%,#a87532); }
+  body[data-stage="8"] { background: linear-gradient(160deg,#161a36,#283c78 60%,#4968b0); }
+  body[data-stage="9"] { background: linear-gradient(160deg,#160f2e,#39205f 60%,#783f91); }
+  body[data-stage="10"] { background: linear-gradient(160deg,#101018,#30213f 60%,#a34b6f); }
+  body[data-stage="11"] { background: linear-gradient(160deg,#081d35,#174a72 60%,#2e8bba); }
+  body[data-stage="12"] { background: linear-gradient(160deg,#101b3d,#314c89 60%,#5b7cce); }
+  body[data-stage="13"] { background: linear-gradient(160deg,#17133b,#493b83 60%,#8566bd); }
+  body[data-stage="14"] { background: linear-gradient(160deg,#21113b,#663b82 60%,#ad5d9b); }
+  body[data-stage="15"] { background: linear-gradient(160deg,#2a1834,#79435d 60%,#c27672); }
+  body[data-stage="16"] { background: linear-gradient(160deg,#172a35,#286b75 60%,#58a89b); }
+  body[data-stage="17"] { background: linear-gradient(160deg,#102b26,#276b4d 60%,#79a95a); }
+  body[data-stage="18"] { background: linear-gradient(160deg,#201b35,#514c7c 60%,#9b8bd0); }
+  body[data-stage="19"] { background: linear-gradient(160deg,#17152d,#5d397d 60%,#c078b7); }
+  body[data-stage="20"] { background: linear-gradient(160deg,#090912,#34204d 60%,#e0a2db); }
+  .stage-toast { position:fixed; left:50%; top:18px; transform:translate(-50%,-150%); opacity:0; z-index:2100; width:min(92vw,480px); padding:15px 20px; border:1px solid rgba(249,212,35,.6); border-radius:14px; background:rgba(18,20,42,.94); box-shadow:0 12px 40px rgba(0,0,0,.45); text-align:center; transition:transform .45s cubic-bezier(.2,.9,.2,1),opacity .35s; pointer-events:none; }
+  .stage-toast.show { transform:translate(-50%,0); opacity:1; }
+  @keyframes stageUnlock { 0% { transform:scale(1); box-shadow:0 0 0 rgba(249,212,35,0); } 35% { transform:scale(1.025); box-shadow:0 0 30px rgba(249,212,35,.32); } 100% { transform:scale(1); box-shadow:0 0 0 rgba(249,212,35,0); } }
+  .stage-card.unlocked { animation:stageUnlock .75s ease; }
+  .stage-toast strong { display:block; color:#f9d423; font-size:17px; }
+  .stage-toast span { display:block; margin-top:3px; font-size:12px; opacity:.82; }
+  @media (prefers-reduced-motion: reduce) { body { transition:none; } .stage-toast { transition:none; } }
+
 
   #clickBtn {
     width: clamp(160px, 48vw, 260px);
@@ -91,6 +128,7 @@
     padding: 0;
     cursor: pointer;
     transition: transform 0.07s ease;
+    margin-top: clamp(28px, 6vh, 64px);
     margin-bottom: clamp(16px, 5vw, 28px);
     display: flex;
     align-items: center;
@@ -546,10 +584,16 @@
 </head>
 <body>
 
+<div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
 <div class="stats">
   <div>67s: <span class="score" id="score">0</span></div>
   <div class="per-click">+<span id="perClick">1</span> per click</div>
   <div class="per-sec">+<span id="perSec">0</span> per second</div>
+  <div class="stage-card" aria-live="polite">
+    <div class="stage-heading"><span id="stageName">Chapter 1 · Stage 1 · The Beginning</span><span id="stageNumber">1 / 10</span></div>
+    <div class="stage-track"><div id="stageFill"></div></div>
+    <div class="stage-meta"><span id="stageProgress">0 / 100 lifetime 67s</span><span id="stageBonus">+0% boost</span></div>
+  </div>
 </div>
 
 <button id="clickBtn"><span class="big67">67</span></button>
@@ -582,9 +626,8 @@
     <button class="ach-close" id="achClose" aria-label="Close achievements">×</button>
   </div>
   <div class="chapter-tabs">
-    <button class="chapter-tab" data-chapter="1">Chapter 1</button>
-    <button class="chapter-tab" data-chapter="2">Chapter 2</button>
-    <button class="chapter-tab" data-chapter="3">Chapter 3</button>
+    <button class="chapter-tab active" id="chapter1Tab" data-chapter="1">Chapter 1</button>
+    <button class="chapter-tab" id="chapter2Tab" data-chapter="2" disabled>Chapter 2 · Locked</button>
   </div>
   <div class="ach-summary">
     Unlocked <span class="count" id="achUnlockedCount">0</span> / <span id="achTotalCount">0</span>
@@ -598,6 +641,7 @@ const state = {
   score: 0,
   clickPower: 1,
   clickCount: 0,
+  totalEarned: 0,
   hasReset: false,
   upgrades: [
     { id: 'power',    name: 'Finger Strength', desc: '+1 per click',    baseCost: 10,    costMult: 1.12, level: 0, maxLevel: Infinity },
@@ -606,7 +650,14 @@ const state = {
     { id: 'turbo',    name: 'Turbo Bot',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0, maxLevel: Infinity },
     { id: 'industry', name: '67 Industry',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0, maxLevel: Infinity },
     { id: 'empire',   name: '67 Empire',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0, maxLevel: Infinity },
-    { id: 'chapter2', name: 'Chapter 2',       desc: 'Unlock Chapter 2', baseCost: 5000000, costMult: 1.30, level: 0, maxLevel: 1 },
+    { id: 'quantum',  name: 'Quantum Tap',     desc: '+10 per click',   baseCost: 25000, costMult: 1.27, level: 0, maxLevel: Infinity },
+    { id: 'factory',  name: '67 Factory',      desc: '+500 per second', baseCost: 50000, costMult: 1.28, level: 0, maxLevel: Infinity },
+    { id: 'overlord', name: '67 Overlord',     desc: '+40 per click',   baseCost: 250000, costMult: 1.30, level: 0, maxLevel: Infinity },
+    { id: 'singularity', name: 'Singularity', desc: '+2,500 per second', baseCost: 1000000, costMult: 1.32, level: 0, maxLevel: Infinity },
+    { id: 'neutron', name: 'Neutron Engine', desc: '+50,000 per second', baseCost: 25000000, costMult: 1.34, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'dimension', name: 'Dimension Shifter', desc: '+1,000 per click', baseCost: 45000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'multiverse', name: 'Multiverse Foundry', desc: '+500,000 per second', baseCost: 85000000, costMult: 1.38, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'infinity', name: 'Infinity Core', desc: '+10,000 per click', baseCost: 150000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
   ],
   autoPerSec: 0,
   lastTick: Date.now(),
@@ -653,12 +704,14 @@ if (saved) {
     if (data && typeof data === 'object') {
       if (Number.isFinite(data.score) && data.score >= 0) state.score = data.score;
       if (Number.isFinite(data.clickCount) && data.clickCount >= 0) state.clickCount = Math.floor(data.clickCount);
+      if (Number.isFinite(data.totalEarned) && data.totalEarned >= 0) state.totalEarned = data.totalEarned;
+      else state.totalEarned = state.score; // migrate older saves into the stage system
       if (data.hasReset === true) state.hasReset = true;
 
       if (Array.isArray(data.upgrades)) {
         const balanced = {
           power: 1.12, auto: 1.15, mega: 1.18,
-          turbo: 1.20, industry: 1.22, empire: 1.25, chapter2: 1.30
+          turbo: 1.20, industry: 1.22, empire: 1.25, quantum: 1.27, factory: 1.28, overlord: 1.30, singularity: 1.32, neutron: 1.34, dimension: 1.36, multiverse: 1.38, infinity: 1.40
         };
         for (const savedUp of data.upgrades) {
           if (!savedUp || typeof savedUp.id !== 'string') continue;
@@ -681,6 +734,54 @@ if (!Number.isFinite(state.score) || state.score < 0) state.score = 0;
 // click power (clickPower = 1 + lvl.power + mega*5). Achievements that should
 // treat it as "owned" use effectiveLevel() below, which adds +1 for power.
 
+const CHAPTER_1_STAGES = [
+  { name: 'The Beginning', need: 0 },
+  { name: 'Finger Apprentice', need: 100 },
+  { name: 'Clicking Rookie', need: 500 },
+  { name: '67 Enthusiast', need: 2500 },
+  { name: 'Clicking Champion', need: 10000 },
+  { name: 'Automation Expert', need: 50000 },
+  { name: '67 Tycoon', need: 250000 },
+  { name: 'Mega Corporation', need: 1000000 },
+  { name: 'Cosmic Clicker', need: 5000000 },
+  { name: 'The 67 Legend', need: 25000000 }
+];
+// Chapter 2 starts at the Chapter 1 finish line and stretches the climb
+// across a much larger range, with new high-tier upgrades to support it.
+const CHAPTER_2_STAGES = [
+  { name: 'Beyond the Legend', need: 25000000 },
+  { name: 'Quantum Frontier', need: 35000000 },
+  { name: 'Neutron Network', need: 50000000 },
+  { name: 'Dimensional Pioneer', need: 70000000 },
+  { name: 'Galactic Architect', need: 95000000 },
+  { name: 'Multiverse Mogul', need: 125000000 },
+  { name: 'Reality Engineer', need: 160000000 },
+  { name: 'Infinity Ascendant', need: 195000000 },
+  { name: 'Omniversal Icon', need: 225000000 },
+  { name: 'The Eternal 67', need: 250000000 }
+];
+const STAGES = [...CHAPTER_1_STAGES, ...CHAPTER_2_STAGES];
+const chapterForStage = index => index < 10 ? 1 : 2;
+const chapter2Unlocked = () => state.totalEarned >= 25000000;
+const stageIndex = () => {
+  let index = 0;
+  for (let i = 1; i < STAGES.length; i++) if (state.totalEarned >= STAGES[i].need) index = i;
+  return index;
+};
+const stageBoost = () => 1 + stageIndex() * 0.05;
+let lastRenderedStage = stageIndex();
+let stageToastTimer = null;
+function showStageToast(index) {
+  const stage = STAGES[index];
+  const toast = $('stageToast');
+  if (!toast || !stage) return;
+  const chapter = chapterForStage(index);
+  toast.innerHTML = `<strong>✨ Chapter ${chapter} · Stage ${index % 10 + 1} unlocked: ${stage.name}</strong><span>A new stage and a permanent +5% production boost!</span>`;
+  toast.classList.add('show');
+  if (stageToastTimer) clearTimeout(stageToastTimer);
+  stageToastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+}
+
 const $ = (id) => document.getElementById(id);
 const scoreEl = $('score');
 const perClickEl = $('perClick');
@@ -692,9 +793,10 @@ const costOf = (u) => Math.floor(u.baseCost * Math.pow(u.costMult, u.level));
 const isMaxed = (u) => u.level >= u.maxLevel;
 const fmt = (n) => {
   if (!Number.isFinite(n)) return '0';
-  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
-  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
-  return Math.floor(n);
+  const trim = value => Number(value.toFixed(3)).toString();
+  if (Math.abs(n) >= 1e6) return trim(n / 1e6) + 'M';
+  if (Math.abs(n) >= 1e3) return trim(n / 1e3) + 'k';
+  return trim(n);
 };
 
 // Displayed level for the UI. Power shows its raw level (0 at start).
@@ -708,14 +810,16 @@ const effectiveLevel = (u) => (u.id === 'power' ? u.level + 1 : u.level);
 
 function recalc() {
   const lvl = Object.fromEntries(state.upgrades.map(u => [u.id, u.level]));
-  state.clickPower = 1 + lvl.power + lvl.mega * 5;
-  state.autoPerSec = lvl.auto + lvl.turbo * 5 + lvl.industry * 20 + lvl.empire * 100;
+  const boost = stageBoost();
+  state.clickPower = (1 + lvl.power + lvl.mega * 5 + lvl.quantum * 10 + lvl.overlord * 40 + lvl.dimension * 1000 + lvl.infinity * 10000) * boost;
+  state.autoPerSec = (lvl.auto + lvl.turbo * 5 + lvl.industry * 20 + lvl.empire * 100 + lvl.factory * 500 + lvl.singularity * 2500 + lvl.neutron * 50000 + lvl.multiverse * 500000) * boost;
 }
 
 function serializeState() {
   return JSON.stringify({
     score: state.score,
     clickCount: state.clickCount,
+    totalEarned: state.totalEarned,
     hasReset: state.hasReset,
     lastTick: state.lastTick,
     upgrades: state.upgrades.map(u => ({ id: u.id, level: u.level })),
@@ -725,18 +829,19 @@ function serializeState() {
 function render() {
   recalc();
   scoreEl.textContent = fmt(state.score);
-  perClickEl.textContent = state.clickPower;
-  perSecEl.textContent = state.autoPerSec;
+  perClickEl.textContent = fmt(state.clickPower);
+  perSecEl.textContent = fmt(state.autoPerSec);
+  renderStage();
 
   listEl.innerHTML = '';
-  for (const u of state.upgrades) {
+  for (const u of state.upgrades.filter(up => !up.chapter || chapter2Unlocked())) {
     const maxed = isMaxed(u);
     const cost = maxed ? Infinity : costOf(u);
     const affordable = !maxed && state.score >= cost;
     const div = document.createElement('div');
     div.className = 'upgrade' + (affordable ? '' : ' locked');
     div.dataset.id = u.id;
-    const levelLabel = (u.id === 'chapter2') ? '' : (maxed ? 'MAX' : 'Lv.' + displayLevel(u));
+    const levelLabel = maxed ? 'MAX' : 'Lv.' + displayLevel(u);
     const costLabel = maxed ? 'MAX' : fmt(cost);
     div.innerHTML = `
       <div class="info">
@@ -751,7 +856,28 @@ function render() {
   save();
 }
 
-function updateScoreDisplay() { scoreEl.textContent = fmt(state.score); }
+function renderStage() {
+  const index = stageIndex(), current = STAGES[index], next = STAGES[index + 1];
+  document.body.dataset.stage = String(index + 1);
+  if (index > lastRenderedStage) {
+    for (let unlocked = lastRenderedStage + 1; unlocked <= index; unlocked++) showStageToast(unlocked);
+    const card = document.querySelector('.stage-card');
+    card.classList.remove('unlocked');
+    void card.offsetWidth;
+    card.classList.add('unlocked');
+    setTimeout(() => card.classList.remove('unlocked'), 800);
+  }
+  lastRenderedStage = index;
+  const progress = next ? Math.max(0, Math.min(100, ((state.totalEarned - current.need) / (next.need - current.need)) * 100)) : 100;
+  $('stageName').textContent = `Chapter ${chapterForStage(index)} · Stage ${index % 10 + 1} · ${current.name}`;
+  $('stageNumber').textContent = `${index % 10 + 1} / 10`;
+  $('chapter2Tab').disabled = !chapter2Unlocked();
+  $('chapter2Tab').textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
+  $('stageFill').style.width = progress + '%';
+  $('stageProgress').textContent = next ? `${fmt(state.totalEarned)} / ${fmt(next.need)} lifetime 67s` : 'CHAPTER 2 COMPLETE';
+  $('stageBonus').textContent = `+${index * 5}% boost`;
+}
+function updateScoreDisplay() { scoreEl.textContent = fmt(state.score); renderStage(); }
 
 function buy(u) {
   if (isMaxed(u)) return;
@@ -783,84 +909,50 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const FULL_SET_UPGRADE_IDS = ['power', 'auto', 'mega', 'turbo', 'industry', 'empire'];
-
-/*
- * Achievements are ordered within their group from "first to earn" to
- * "last to earn". The panel stacks each group into a single card and
- * lets the player flip through its members. Chapter 2 is a solo group
- * placed at the very end of the list.
- *
- * Group order is defined by first appearance, so "Automated" (auto_income)
- * is declared before "Strong Finger" (click_power) to appear above it.
- */
+const sumUpgradeLevels = s => s.upgrades.reduce((a, u) => a + effectiveLevel(u), 0);
+const upgradeLevel = (s, id) => { const u = s.upgrades.find(x => x.id === id); return u ? u.level : 0; };
+const lifetime = s => s.totalEarned;
 const ACHIEVEMENTS = [
-  // --- clicks group ---
-  { id: 'first_click',   group: 'clicks', icon: '👆', name: 'First Tap',       desc: 'Click the 67 for the first time.',
-    progress: s => ({ current: Math.min(s.clickCount, 1), target: 1 }) },
-  { id: 'clicks_100',    group: 'clicks', icon: '💯', name: 'Century Clicker', desc: 'Click 100 times.',
-    progress: s => ({ current: Math.min(s.clickCount, 100), target: 100 }) },
-  { id: 'clicks_1000',   group: 'clicks', icon: '🔥', name: 'Thousand Taps',   desc: 'Click 1,000 times.',
-    progress: s => ({ current: Math.min(s.clickCount, 1000), target: 1000 }) },
-  { id: 'clicks_10000',  group: 'clicks', icon: '🖱️', name: 'Click Machine',   desc: 'Click 10,000 times.',
-    progress: s => ({ current: Math.min(s.clickCount, 10000), target: 10000 }) },
-
-  // --- score group ---
-  { id: 'score_100',     group: 'score', icon: '✨', name: 'Getting Started', desc: 'Reach 100 67s.',
-    progress: s => ({ current: Math.min(Math.floor(s.score), 100), target: 100 }) },
-  { id: 'score_1000',    group: 'score', icon: '💎', name: 'Four Figures',    desc: 'Reach 1,000 67s.',
-    progress: s => ({ current: Math.min(Math.floor(s.score), 1000), target: 1000 }) },
-  { id: 'score_10000',   group: 'score', icon: '👑', name: '67 Royalty',      desc: 'Reach 10,000 67s.',
-    progress: s => ({ current: Math.min(Math.floor(s.score), 10000), target: 10000 }) },
-  { id: 'score_1m',      group: 'score', icon: '🌟', name: 'Millionaire',      desc: 'Reach 1,000,000 67s.',
-    progress: s => ({ current: Math.min(Math.floor(s.score), 1000000), target: 1000000 }) },
-
-  // --- automated (solo) declared before click_power so it stacks above it ---
-  { id: 'auto_income',   group: 'auto_income', icon: '⚙️', name: 'Automated', desc: 'Earn passive income.',
-    progress: s => ({ current: s.autoPerSec > 0 ? 1 : 0, target: 1 }) },
-
-  // --- click power group ---
-  { id: 'click_power_10',group: 'click_power', icon: '💪', name: 'Strong Finger', desc: 'Reach +10 per click.',
-    progress: s => ({ current: Math.min(s.clickPower, 10), target: 10 }) },
-  { id: 'power_50',      group: 'click_power', icon: '✊', name: 'Iron Fist',     desc: 'Reach +50 per click.',
-    progress: s => ({ current: Math.min(s.clickPower, 50), target: 50 }) },
-
-  // --- per-second group ---
-  { id: 'per_sec_10',    group: 'per_sec', icon: '🌊', name: 'Steady Stream', desc: 'Reach +10 per second.',
-    progress: s => ({ current: Math.min(s.autoPerSec, 10), target: 10 }) },
-  { id: 'per_sec_100',   group: 'per_sec', icon: '🌪️', name: 'Turbulence',    desc: 'Reach +100 per second.',
-    progress: s => ({ current: Math.min(s.autoPerSec, 100), target: 100 }) },
-  { id: 'per_sec_500',   group: 'per_sec', icon: '🚀', name: 'Overdrive',     desc: 'Reach +500 per second.',
-    progress: s => ({ current: Math.min(s.autoPerSec, 500), target: 500 }) },
-
-  // --- upgrades group (First Purchase stacks with Investor / Tycoon) ---
-  { id: 'first_upgrade', group: 'upgrades', icon: '🛒', name: 'First Purchase', desc: 'Buy your first upgrade.',
-    progress: s => ({ current: s.upgrades.some(u => u.id !== 'power' && u.level > 0) ? 1 : 0, target: 1 }) },
-  { id: 'upgrades_10',   group: 'upgrades', icon: '📈', name: 'Investor',       desc: 'Purchase 10 upgrades total.',
-    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 10), target: 10 }) },
-  { id: 'upgrades_50',   group: 'upgrades', icon: '🏗️', name: 'Tycoon',         desc: 'Purchase 50 upgrades total.',
-    progress: s => ({ current: Math.min(s.upgrades.reduce((a,u) => a + effectiveLevel(u), 0), 50), target: 50 }) },
-
-  // --- solo groups ---
-  { id: 'all_types',     group: 'full_set', icon: '🏆', name: 'Full Set', desc: 'Own at least one of every base upgrade type.',
-    progress: s => ({
-      current: FULL_SET_UPGRADE_IDS.filter(id => {
-        const u = s.upgrades.find(x => x.id === id);
-        return u && effectiveLevel(u) > 0;
-      }).length,
-      target: FULL_SET_UPGRADE_IDS.length
-    }) },
-  { id: 'empire_1',      group: 'empire', icon: '🏰', name: 'Empire Builder', desc: 'Own at least 1 67 Empire.',
-    progress: s => {
-      const e = s.upgrades.find(u => u.id === 'empire');
-      return { current: Math.min(e ? e.level : 0, 1), target: 1 };
-    } },
-
-  // --- chapter 2 at the very end ---
-  { id: 'chapter2_buy',  group: 'chapter2', icon: '📖', name: 'To Be Continued', desc: 'Unlock Chapter 2.',
-    progress: s => {
-      const c2 = s.upgrades.find(u => u.id === 'chapter2');
-      return { current: c2 && c2.level > 0 ? 1 : 0, target: 1 };
-    } },
+  // Chapter 1 — grouped by type, each progression is low to high.
+  { id:'first_click', chapter:1, group:'clicks', icon:'👆', name:'First Tap', desc:'Click the 67 for the first time.', progress:s=>({current:Math.min(s.clickCount,1),target:1}) },
+  { id:'clicks_100', chapter:1, group:'clicks', icon:'💯', name:'Century Clicker', desc:'Click 100 times.', progress:s=>({current:Math.min(s.clickCount,100),target:100}) },
+  { id:'clicks_1000', chapter:1, group:'clicks', icon:'🔥', name:'Thousand Taps', desc:'Click 1,000 times.', progress:s=>({current:Math.min(s.clickCount,1000),target:1000}) },
+  { id:'clicks_10000', chapter:1, group:'clicks', icon:'🖱️', name:'Click Machine', desc:'Click 10,000 times.', progress:s=>({current:Math.min(s.clickCount,10000),target:10000}) },
+  { id:'clicks_50000', chapter:1, group:'clicks', icon:'⚡', name:'Relentless', desc:'Click 50,000 times.', progress:s=>({current:Math.min(s.clickCount,50000),target:50000}) },
+  { id:'score_100', chapter:1, group:'wealth', icon:'✨', name:'Getting Started', desc:'Hold 100 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),100),target:100}) },
+  { id:'score_1000', chapter:1, group:'wealth', icon:'💎', name:'Four Figures', desc:'Hold 1,000 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),1000),target:1000}) },
+  { id:'score_10000', chapter:1, group:'wealth', icon:'👑', name:'67 Royalty', desc:'Hold 10,000 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),10000),target:10000}) },
+  { id:'score_1m', chapter:1, group:'wealth', icon:'🌟', name:'Millionaire', desc:'Hold 1,000,000 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),1000000),target:1000000}) },
+  { id:'earned_100k', chapter:1, group:'lifetime', icon:'🪙', name:'Cash Flow', desc:'Earn 100,000 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000),target:100000}) },
+  { id:'earned_1m', chapter:1, group:'lifetime', icon:'🏦', name:'Seven Digits Earned', desc:'Earn 1 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),1000000),target:1000000}) },
+  { id:'earned_25m', chapter:1, group:'lifetime', icon:'🏁', name:'Chapter One Complete', desc:'Earn 25 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),25000000),target:25000000}) },
+  { id:'auto_income', chapter:1, group:'production', icon:'⚙️', name:'Automated', desc:'Reach at least +1 per second.', progress:s=>({current:s.autoPerSec>0?1:0,target:1}) },
+  { id:'per_sec_10', chapter:1, group:'production', icon:'🌊', name:'Steady Stream', desc:'Reach +10 per second.', progress:s=>({current:Math.min(s.autoPerSec,10),target:10}) },
+  { id:'per_sec_100', chapter:1, group:'production', icon:'🌪️', name:'Turbulence', desc:'Reach +100 per second.', progress:s=>({current:Math.min(s.autoPerSec,100),target:100}) },
+  { id:'per_sec_500', chapter:1, group:'production', icon:'🚀', name:'Overdrive', desc:'Reach +500 per second.', progress:s=>({current:Math.min(s.autoPerSec,500),target:500}) },
+  { id:'click_power_10', chapter:1, group:'click_power', icon:'💪', name:'Strong Finger', desc:'Reach +10 per click.', progress:s=>({current:Math.min(s.clickPower,10),target:10}) },
+  { id:'power_50', chapter:1, group:'click_power', icon:'✊', name:'Iron Fist', desc:'Reach +50 per click.', progress:s=>({current:Math.min(s.clickPower,50),target:50}) },
+  { id:'first_upgrade', chapter:1, group:'upgrades', icon:'🛒', name:'First Purchase', desc:'Buy your first upgrade.', progress:s=>({current:s.upgrades.some(u=>u.id!=='power'&&u.level>0)?1:0,target:1}) },
+  { id:'upgrades_10', chapter:1, group:'upgrades', icon:'📈', name:'Investor', desc:'Purchase 10 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),10),target:10}) },
+  { id:'upgrades_50', chapter:1, group:'upgrades', icon:'🏗️', name:'Tycoon', desc:'Purchase 50 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),50),target:50}) },
+  { id:'all_types', chapter:1, group:'collection', icon:'🏆', name:'Full Set', desc:'Own every original upgrade type.', progress:s=>({current:FULL_SET_UPGRADE_IDS.filter(id=>upgradeLevel(s,id)>0 || id==='power').length,target:FULL_SET_UPGRADE_IDS.length}) },
+  { id:'empire_1', chapter:1, group:'collection', icon:'🏰', name:'Empire Builder', desc:'Own at least 1 67 Empire.', progress:s=>({current:Math.min(upgradeLevel(s,'empire'),1),target:1}) },
+  // Chapter 2 — longer milestones and its own achievement collection.
+  { id:'c2_unlock', chapter:2, group:'chapter', icon:'🌌', name:'Beyond the Legend', desc:'Unlock Chapter 2.', progress:s=>({current:chapter2Unlocked()?1:0,target:1}) },
+  { id:'c2_stage3', chapter:2, group:'chapter', icon:'🪐', name:'New Horizons', desc:'Reach Chapter 2 Stage 3.', progress:s=>({current:Math.min(Math.max(0,stageIndex()-11),1),target:1}) },
+  { id:'c2_stage5', chapter:2, group:'chapter', icon:'🌠', name:'Galactic Architect', desc:'Reach Chapter 2 Stage 5.', progress:s=>({current:Math.min(Math.max(0,stageIndex()-13),1),target:1}) },
+  { id:'c2_finish', chapter:2, group:'chapter', icon:'♾️', name:'The Eternal 67', desc:'Complete all 10 stages of Chapter 2.', progress:s=>({current:stageIndex()>=19?1:0,target:1}) },
+  { id:'c2_earned_100m', chapter:2, group:'lifetime', icon:'💰', name:'Hundred Million Club', desc:'Earn 100 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000000),target:100000000}) },
+  { id:'c2_earned_250m', chapter:2, group:'lifetime', icon:'🌐', name:'Quarter-Billion Club', desc:'Earn 250 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),250000000),target:250000000}) },
+  { id:'c2_earned_1b', chapter:2, group:'lifetime', icon:'🏛️', name:'Billionaire', desc:'Earn 1 billion 67s in total.', progress:s=>({current:Math.min(lifetime(s),1000000000),target:1000000000}) },
+  { id:'c2_clicks_100k', chapter:2, group:'clicks', icon:'🧬', name:'Click Singularity', desc:'Click 100,000 times.', progress:s=>({current:Math.min(s.clickCount,100000),target:100000}) },
+  { id:'c2_clicks_250k', chapter:2, group:'clicks', icon:'🌀', name:'Infinite Tapping', desc:'Click 250,000 times.', progress:s=>({current:Math.min(s.clickCount,250000),target:250000}) },
+  { id:'c2_power_100k', chapter:2, group:'click_power', icon:'☄️', name:'Reality Breaker', desc:'Reach +10,000 per click.', progress:s=>({current:Math.min(s.clickPower,10000),target:10000}) },
+  { id:'c2_power_1m', chapter:2, group:'click_power', icon:'✨', name:'Infinity Touch', desc:'Reach +100,000 per click.', progress:s=>({current:Math.min(s.clickPower,100000),target:100000}) },
+  { id:'c2_sec_1m', chapter:2, group:'production', icon:'⚛️', name:'Starforge', desc:'Reach +500,000 per second.', progress:s=>({current:Math.min(s.autoPerSec,500000),target:500000}) },
+  { id:'c2_sec_10m', chapter:2, group:'production', icon:'🌌', name:'Cosmic Conveyor', desc:'Reach +1 million per second.', progress:s=>({current:Math.min(s.autoPerSec,1000000),target:1000000}) },
+  { id:'c2_upgrades_100', chapter:2, group:'upgrades', icon:'🧰', name:'Master Investor', desc:'Purchase 100 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),100),target:100}) },
+  { id:'c2_new_upgrades', chapter:2, group:'collection', icon:'🔭', name:'Beyond Technology', desc:'Own all four Chapter 2 upgrades.', progress:s=>({current:['neutron','dimension','multiverse','infinity'].filter(id=>upgradeLevel(s,id)>0).length,target:4}) },
 ];
 
 let unlockedAch = {};
@@ -946,16 +1038,19 @@ const achBadge = $('achBadge');
 const achHeaderCount = $('achHeaderCount');
 
 /* ---- grouping ---- */
-// Build the ordered list of groups from ACHIEVEMENTS order (first
-// occurrence defines group order). Each group holds its member achievements
-// in declaration order.
-const GROUP_ORDER = [];
-const GROUPS = {};
-for (const a of ACHIEVEMENTS) {
-  const g = a.group || a.id;
-  if (!GROUPS[g]) { GROUPS[g] = []; GROUP_ORDER.push(g); }
-  GROUPS[g].push(a);
+let selectedAchChapter = 1;
+let GROUP_ORDER = [];
+let GROUPS = {};
+function rebuildAchievementGroups() {
+  GROUP_ORDER = [];
+  GROUPS = {};
+  for (const a of ACHIEVEMENTS.filter(item => item.chapter === selectedAchChapter)) {
+    const g = a.group || a.id;
+    if (!GROUPS[g]) { GROUPS[g] = []; GROUP_ORDER.push(g); }
+    GROUPS[g].push(a);
+  }
 }
+rebuildAchievementGroups();
 
 // Per-group flip index, persisted for the session (not in localStorage).
 const displayIndex = {};
@@ -984,7 +1079,8 @@ function normalizeDisplayIndexes() {
 let achRowRefs = [];
 
 function renderAchievements() {
-  const total = ACHIEVEMENTS.length;
+  const visibleAchievements = ACHIEVEMENTS.filter(a => a.chapter === selectedAchChapter);
+  const total = visibleAchievements.length;
   let count = 0;
   achRowRefs = [];
 
@@ -1083,6 +1179,11 @@ function renderAchievements() {
 
   achUnlockedCountEl.textContent = count;
   achTotalCountEl.textContent = total;
+  const chapterTab1 = $('chapter1Tab'), chapterTab2 = $('chapter2Tab');
+  chapterTab1.classList.toggle('active', selectedAchChapter === 1);
+  chapterTab2.classList.toggle('active', selectedAchChapter === 2);
+  chapterTab2.disabled = !chapter2Unlocked();
+  chapterTab2.textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   achProgressFill.style.width = (total ? (count / total) * 100 : 0) + '%';
   achBadge.textContent = count;
   achHeaderCount.textContent = count;
@@ -1153,6 +1254,7 @@ else if (wideQuery.addListener) wideQuery.addListener(syncPanelMode);
 
 clickBtn.addEventListener('click', (e) => {
   state.score += state.clickPower;
+  state.totalEarned += state.clickPower;
   state.clickCount = state.clickCount + 1;
   clickBtn.classList.remove('pulse');
   void clickBtn.offsetWidth;
@@ -1170,7 +1272,7 @@ clickBtn.addEventListener('click', (e) => {
 
   const f = document.createElement('div');
   f.className = 'float';
-  f.textContent = '+' + state.clickPower;
+  f.textContent = '+' + fmt(state.clickPower);
   f.style.left = (x - 20) + 'px';
   f.style.top  = (y - 20) + 'px';
   document.body.appendChild(f);
@@ -1186,12 +1288,16 @@ const normalizeScore = () => {
 };
 
 function tick() {
+  const wasChapter2Unlocked = chapter2Unlocked();
   const now = Date.now();
   const elapsed = (now - state.lastTick) / 1000;
   state.lastTick = now;
 
   if (state.autoPerSec > 0 && elapsed > 0) {
-    state.score += state.autoPerSec * elapsed;
+    const earned = state.autoPerSec * elapsed;
+    state.score += earned;
+    state.totalEarned += earned;
+    recalc();
     normalizeScore();
     refreshUpgradeLocks();
     save();
@@ -1199,6 +1305,7 @@ function tick() {
     refreshAchievementProgress();
   }
   updateScoreDisplay();
+  if (!wasChapter2Unlocked && chapter2Unlocked()) { render(); checkAchievements(); }
 }
 
 function refreshUpgradeLocks() {
@@ -1247,11 +1354,14 @@ modalConfirm.addEventListener('click', () => {
   safeRemoveItem(STORAGE_KEY);
   safeRemoveItem(ACH_KEY);
   unlockedAch = {};
+  selectedAchChapter = 1;
+  rebuildAchievementGroups();
 
   state.score = 0;
   state.clickPower = 1;
   state.autoPerSec = 0;
   state.clickCount = 0;
+  state.totalEarned = 0;
   state.hasReset = true;
   state.lastTick = Date.now();
   for (const u of state.upgrades) u.level = 0;
@@ -1267,9 +1377,10 @@ modalConfirm.addEventListener('click', () => {
   setTimeout(() => { resetBtn.textContent = 'Reset game'; }, 1200);
 });
 
-document.querySelectorAll('.chapter-tab').forEach(btn => {
-  btn.addEventListener('click', () => {});
-});
+
+
+$('chapter1Tab').addEventListener('click', () => { selectedAchChapter = 1; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
+$('chapter2Tab').addEventListener('click', () => { if (!chapter2Unlocked()) return; selectedAchChapter = 2; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
 
 renderAchievements();
 syncPanelMode();
