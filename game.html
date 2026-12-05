@@ -25,10 +25,10 @@
     position: relative;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1100px) {
     body {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 320px minmax(0, 1fr);
       grid-template-rows: 1fr auto;
       grid-template-areas:
         "sidebar main"
@@ -299,7 +299,7 @@
   }
   #achPanel.open { transform: translateX(0); }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1100px) {
     #achBackdrop { display: none !important; }
     #achPanel {
       transform: none !important;
@@ -335,7 +335,7 @@
     padding: 2px 8px;
     border-radius: 10px;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 1100px) {
     .ach-header .header-count { display: inline-block; }
   }
   .ach-close {
@@ -616,13 +616,30 @@
     .ach .bar .fill { transition: none; }
     .ach .flip-btn { transition: none; }
   }
+
+  /* Stable counters and a rectangular, fully clickable target. */
+  .score, .stage-meta, .ach .bar-label { font-variant-numeric: tabular-nums; }
+  .ach-header .header-count { display: inline-block; margin-left: auto; white-space: nowrap; }
+  #clickBtn { width: min(90vw, 320px); height: clamp(150px, 25vh, 220px); flex-shrink: 0; border-radius: 0; margin-top: calc(clamp(44px, 8vh, 88px) + 5vh); }
+  .stats { margin-top: 5vh; }
+  @media (min-width: 1100px) {
+    .stats { width: 100%; min-width: 0; margin-top: calc(40px + 5vh); padding: 0 12px; }
+    .stage-card { width: 100%; }
+    #clickBtn { width: min(100%, 320px); margin: calc(118px + 20vh) 0 0; }
+  }
+  @media (min-width: 1100px) and (max-height: 650px) {
+    .stats { margin-top: 5vh; }
+    #clickBtn { height: 150px; margin-top: 24vh; }
+    #clickBtn .big67 { font-size: 140px; }
+  }
+
 </style>
 </head>
 <body>
 
 <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
 <div class="stats">
-  <div>67s: <span class="score" id="score">0</span></div>
+  <div>67s: <span class="score" id="score">0.000</span></div>
   <div class="per-click">+<span id="perClick">1</span> per click</div>
   <div class="per-sec">+<span id="perSec">0</span> per second</div>
   <div class="stage-card" aria-live="polite">
@@ -658,7 +675,7 @@
 <aside id="achPanel" aria-hidden="true" aria-label="Achievements">
   <div class="ach-header">
     <h2>Achievements</h2>
-    <span class="header-count" id="achHeaderCount">0</span>
+    <span class="header-count" id="achHeaderCount">0 / 37</span>
     <button class="ach-close" id="achClose" aria-label="Close achievements">×</button>
   </div>
   <div class="chapter-tabs">
@@ -692,8 +709,8 @@ const state = {
     { id: 'singularity', name: 'Singularity', desc: '+2,500 per second', baseCost: 1000000, costMult: 1.32, level: 0, maxLevel: Infinity },
     { id: 'neutron', name: 'Neutron Engine', desc: '+50,000 per second', baseCost: 25000000, costMult: 1.34, level: 0, maxLevel: Infinity, chapter: 2 },
     { id: 'dimension', name: 'Dimension Shifter', desc: '+1,000 per click', baseCost: 45000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'multiverse', name: 'Multiverse Foundry', desc: '+500,000 per second', baseCost: 85000000, costMult: 1.38, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'infinity', name: 'Infinity Core', desc: '+10,000 per click', baseCost: 150000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'multiverse', name: 'Multiverse Foundry', desc: '+100,000 per second', baseCost: 85000000, costMult: 1.38, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'infinity', name: 'Infinity Core', desc: '+2,000 per click', baseCost: 150000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
   ],
   autoPerSec: 0,
   lastTick: Date.now(),
@@ -780,20 +797,20 @@ const CHAPTER_1_STAGES = [
   { name: '67 Tycoon', need: 250000 },
   { name: 'Mega Corporation', need: 1000000 },
   { name: 'Cosmic Clicker', need: 5000000 },
-  { name: 'The 67 Legend', need: 25000000 }
+  { name: 'The 67 Legend', need: 14000000 }
 ];
 // Chapter 2 starts at the Chapter 1 finish line and stretches the climb
 // across a much larger range, with new high-tier upgrades to support it.
 const CHAPTER_2_STAGES = [
   { name: 'Beyond the Legend', need: 25000000 },
-  { name: 'Quantum Frontier', need: 35000000 },
-  { name: 'Neutron Network', need: 50000000 },
-  { name: 'Dimensional Pioneer', need: 70000000 },
-  { name: 'Galactic Architect', need: 95000000 },
-  { name: 'Multiverse Mogul', need: 125000000 },
-  { name: 'Reality Engineer', need: 160000000 },
-  { name: 'Infinity Ascendant', need: 195000000 },
-  { name: 'Omniversal Icon', need: 225000000 },
+  { name: 'Quantum Frontier', need: 34000000 },
+  { name: 'Neutron Network', need: 46000000 },
+  { name: 'Dimensional Pioneer', need: 62000000 },
+  { name: 'Galactic Architect', need: 82000000 },
+  { name: 'Multiverse Mogul', need: 106000000 },
+  { name: 'Reality Engineer', need: 134000000 },
+  { name: 'Infinity Ascendant', need: 166000000 },
+  { name: 'Omniversal Icon', need: 205000000 },
   { name: 'The Eternal 67', need: 250000000 }
 ];
 const STAGES = [...CHAPTER_1_STAGES, ...CHAPTER_2_STAGES];
@@ -827,9 +844,9 @@ const clickBtn = $('clickBtn');
 
 const costOf = (u) => Math.floor(u.baseCost * Math.pow(u.costMult, u.level));
 const isMaxed = (u) => u.level >= u.maxLevel;
-const fmt = (n) => {
-  if (!Number.isFinite(n)) return '0';
-  const trim = value => Number(value.toFixed(3)).toString();
+const fmt = (n, fixed = false) => {
+  if (!Number.isFinite(n)) return fixed ? '0.000' : '0';
+  const trim = value => fixed ? value.toFixed(3) : Number(value.toFixed(3)).toString();
   if (Math.abs(n) >= 1e6) return trim(n / 1e6) + 'M';
   if (Math.abs(n) >= 1e3) return trim(n / 1e3) + 'k';
   return trim(n);
@@ -847,8 +864,8 @@ const effectiveLevel = (u) => (u.id === 'power' ? u.level + 1 : u.level);
 function recalc() {
   const lvl = Object.fromEntries(state.upgrades.map(u => [u.id, u.level]));
   const boost = stageBoost();
-  state.clickPower = (1 + lvl.power + lvl.mega * 5 + lvl.quantum * 10 + lvl.overlord * 40 + lvl.dimension * 1000 + lvl.infinity * 10000) * boost;
-  state.autoPerSec = (lvl.auto + lvl.turbo * 5 + lvl.industry * 20 + lvl.empire * 100 + lvl.factory * 500 + lvl.singularity * 2500 + lvl.neutron * 50000 + lvl.multiverse * 500000) * boost;
+  state.clickPower = (1 + lvl.power + lvl.mega * 5 + lvl.quantum * 10 + lvl.overlord * 40 + lvl.dimension * 1000 + lvl.infinity * 2000) * boost;
+  state.autoPerSec = (lvl.auto + lvl.turbo * 5 + lvl.industry * 20 + lvl.empire * 100 + lvl.factory * 500 + lvl.singularity * 2500 + lvl.neutron * 50000 + lvl.multiverse * 100000) * boost;
 }
 
 function serializeState() {
@@ -864,7 +881,7 @@ function serializeState() {
 
 function render() {
   recalc();
-  scoreEl.textContent = fmt(state.score);
+  scoreEl.textContent = fmt(state.score, true);
   perClickEl.textContent = fmt(state.clickPower);
   perSecEl.textContent = fmt(state.autoPerSec);
   renderStage();
@@ -910,10 +927,10 @@ function renderStage() {
   $('chapter2Tab').disabled = !chapter2Unlocked();
   $('chapter2Tab').textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   $('stageFill').style.width = progress + '%';
-  $('stageProgress').textContent = next ? `${fmt(state.totalEarned)} / ${fmt(next.need)} lifetime 67s` : 'CHAPTER 2 COMPLETE';
+  $('stageProgress').textContent = next ? `${fmt(state.totalEarned, true)} / ${fmt(next.need, true)} lifetime 67s` : 'CHAPTER 2 COMPLETE';
   $('stageBonus').textContent = `+${index * 5}% boost`;
 }
-function updateScoreDisplay() { scoreEl.textContent = fmt(state.score); renderStage(); }
+function updateScoreDisplay() { scoreEl.textContent = fmt(state.score, true); renderStage(); }
 
 function buy(u) {
   if (isMaxed(u)) return;
@@ -955,10 +972,10 @@ const ACHIEVEMENTS = [
   { id:'clicks_1000', chapter:1, group:'clicks', icon:'🔥', name:'Thousand Taps', desc:'Click 1,000 times.', progress:s=>({current:Math.min(s.clickCount,1000),target:1000}) },
   { id:'clicks_10000', chapter:1, group:'clicks', icon:'🖱️', name:'Click Machine', desc:'Click 10,000 times.', progress:s=>({current:Math.min(s.clickCount,10000),target:10000}) },
   { id:'clicks_50000', chapter:1, group:'clicks', icon:'⚡', name:'Relentless', desc:'Click 50,000 times.', progress:s=>({current:Math.min(s.clickCount,50000),target:50000}) },
-  { id:'score_100', chapter:1, group:'wealth', icon:'✨', name:'Getting Started', desc:'Hold 100 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),100),target:100}) },
-  { id:'score_1000', chapter:1, group:'wealth', icon:'💎', name:'Four Figures', desc:'Hold 1,000 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),1000),target:1000}) },
-  { id:'score_10000', chapter:1, group:'wealth', icon:'👑', name:'67 Royalty', desc:'Hold 10,000 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),10000),target:10000}) },
-  { id:'score_1m', chapter:1, group:'wealth', icon:'🌟', name:'Millionaire', desc:'Hold 1,000,000 67s at once.', progress:s=>({current:Math.min(Math.floor(s.score),1000000),target:1000000}) },
+  { id:'score_100', chapter:1, group:'wealth', icon:'✨', name:'Getting Started', desc:'Hold 100 67s at once.', progress:s=>({current:Math.min(s.score,100),target:100}) },
+  { id:'score_1000', chapter:1, group:'wealth', icon:'💎', name:'Four Figures', desc:'Hold 1,000 67s at once.', progress:s=>({current:Math.min(s.score,1000),target:1000}) },
+  { id:'score_10000', chapter:1, group:'wealth', icon:'👑', name:'67 Royalty', desc:'Hold 10,000 67s at once.', progress:s=>({current:Math.min(s.score,10000),target:10000}) },
+  { id:'score_1m', chapter:1, group:'wealth', icon:'🌟', name:'Millionaire', desc:'Hold 1,000,000 67s at once.', progress:s=>({current:Math.min(s.score,1000000),target:1000000}) },
   { id:'earned_100k', chapter:1, group:'lifetime', icon:'🪙', name:'Cash Flow', desc:'Earn 100,000 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000),target:100000}) },
   { id:'earned_1m', chapter:1, group:'lifetime', icon:'🏦', name:'Seven Digits Earned', desc:'Earn 1 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),1000000),target:1000000}) },
   { id:'earned_25m', chapter:1, group:'lifetime', icon:'🏁', name:'Chapter One Complete', desc:'Earn 25 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),25000000),target:25000000}) },
@@ -1090,14 +1107,9 @@ rebuildAchievementGroups();
 // Per-group flip index, persisted for the session (not in localStorage).
 const displayIndex = {};
 
-// Build a card's member order: unclaimed first (in declaration order), then
-// claimed (in declaration order). This means flipping starts on the next
-// thing to earn and ends on what you've already got.
+// Keep achievement positions fixed in milestone order.
 function orderedMembers(group) {
-  const members = GROUPS[group];
-  const unclaimed = members.filter(a => !unlockedAch[a.id]);
-  const claimed = members.filter(a => unlockedAch[a.id]);
-  return unclaimed.concat(claimed);
+  return GROUPS[group];
 }
 
 // Keep displayIndex in-bounds for every group.
@@ -1112,6 +1124,8 @@ function normalizeDisplayIndexes() {
 }
 
 let achRowRefs = [];
+
+const fmtAch = (n, a) => fmt(n, ['wealth', 'lifetime', 'production', 'click_power'].includes(a.group));
 
 function renderAchievements() {
   const visibleAchievements = ACHIEVEMENTS.filter(a => a.chapter === selectedAchChapter);
@@ -1132,7 +1146,7 @@ function renderAchievements() {
     for (const a of members) if (unlockedAch[a.id]) groupUnlocked++;
     count += groupUnlocked;
 
-    // Order members so unclaimed ones come first.
+    // Keep members in permanent milestone order.
     const ordered = orderedMembers(g);
 
     // Clamp the stored flip index to the new member count.
@@ -1158,7 +1172,7 @@ function renderAchievements() {
       progressHtml = `
         <div class="bar-wrap">
           <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-          <div class="bar-label">${fmt(p.current)}/${fmt(p.target)}</div>
+          <div class="bar-label">${fmtAch(p.current, current)}/${fmtAch(p.target, current)}</div>
         </div>`;
     } else {
       // Reserve the same height as the progress bar so cards stay uniform.
@@ -1221,7 +1235,7 @@ function renderAchievements() {
   chapterTab2.textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   achProgressFill.style.width = (total ? (count / total) * 100 : 0) + '%';
   achBadge.textContent = count;
-  achHeaderCount.textContent = count;
+  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => unlockedAch[a.id]).length} / ${ACHIEVEMENTS.length}`;
 }
 
 function refreshAchievementProgress() {
@@ -1231,21 +1245,21 @@ function refreshAchievementProgress() {
     const p = ref.ach.progress(state);
     const pct = p.target > 0 ? Math.min(100, (p.current / p.target) * 100) : 0;
     if (ref.fill) ref.fill.style.width = pct + '%';
-    if (ref.label) ref.label.textContent = `${fmt(p.current)}/${fmt(p.target)}`;
+    if (ref.label) ref.label.textContent = `${fmtAch(p.current, ref.ach)}/${fmtAch(p.target, ref.ach)}`;
   }
 }
 
 function updateAchBadge() {
   const count = ACHIEVEMENTS.filter(a => unlockedAch[a.id]).length;
   achBadge.textContent = count;
-  achHeaderCount.textContent = count;
+  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => unlockedAch[a.id]).length} / ${ACHIEVEMENTS.length}`;
 }
 
 const achPanel = $('achPanel');
 const achBackdrop = $('achBackdrop');
 const achCloseBtn = $('achClose');
 const achBtn = $('achBtn');
-const wideQuery = window.matchMedia('(min-width: 900px)');
+const wideQuery = window.matchMedia('(min-width: 1100px)');
 
 function isWide() { return wideQuery.matches; }
 
@@ -1391,6 +1405,7 @@ modalConfirm.addEventListener('click', () => {
   unlockedAch = {};
   selectedAchChapter = 1;
   rebuildAchievementGroups();
+  for (const key of Object.keys(displayIndex)) delete displayIndex[key];
 
   state.score = 0;
   state.clickPower = 1;
