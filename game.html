@@ -25,7 +25,7 @@
     position: relative;
   }
 
-  @media (min-width: 1100px) {
+  @media (min-width: 1100px) and (min-height: 540px) {
     body {
       display: grid;
       grid-template-columns: 320px minmax(0, 1fr);
@@ -299,7 +299,7 @@
   }
   #achPanel.open { transform: translateX(0); }
 
-  @media (min-width: 1100px) {
+  @media (min-width: 1100px) and (min-height: 540px) {
     #achBackdrop { display: none !important; }
     #achPanel {
       transform: none !important;
@@ -335,7 +335,7 @@
     padding: 2px 8px;
     border-radius: 10px;
   }
-  @media (min-width: 1100px) {
+  @media (min-width: 1100px) and (min-height: 540px) {
     .ach-header .header-count { display: inline-block; }
   }
   .ach-close {
@@ -622,12 +622,12 @@
   .ach-header .header-count { display: inline-block; margin-left: auto; white-space: nowrap; }
   #clickBtn { width: min(90vw, 320px); height: clamp(150px, 25vh, 220px); flex-shrink: 0; border-radius: 0; margin-top: calc(clamp(44px, 8vh, 88px) + 5vh); }
   .stats { margin-top: 5vh; }
-  @media (min-width: 1100px) {
+  @media (min-width: 1100px) and (min-height: 540px) {
     .stats { width: 100%; min-width: 0; margin-top: calc(40px + 5vh); padding: 0 12px; }
     .stage-card { width: 100%; }
     #clickBtn { width: min(100%, 320px); margin: calc(118px + 20vh) 0 0; }
   }
-  @media (min-width: 1100px) and (max-height: 650px) {
+  @media (min-width: 1100px) and (min-height: 540px) and (max-height: 650px) {
     .stats { margin-top: 5vh; }
     #clickBtn { height: 150px; margin-top: 24vh; }
     #clickBtn .big67 { font-size: 140px; }
@@ -635,8 +635,8 @@
 
 
   .stats { margin-top: max(0px, calc(2.5vh - 8px)); }
-  @media (min-width:1100px) { .stats { margin-top: calc(20px + 2.5vh); } }
-  @media (min-width:1100px) and (max-height:650px) { .stats { margin-top:2.5vh; } }
+  @media (min-width:1100px) and (min-height:540px) { .stats { margin-top: calc(20px + 2.5vh); } }
+  @media (min-width:1100px) and (min-height:540px) and (max-height:650px) { .stats { margin-top:2.5vh; } }
   #settingsBtn { position:fixed; top:10px; left:10px; z-index:100; width:32px; height:32px; border:1px solid #ffffff44; border-radius:8px; color:#f9d423; background:#16213e; cursor:pointer; font-size:20px; }
   #settingsDialog { position:fixed; inset:0; margin:auto; width:min(440px,94vw); max-height:85dvh; overflow:auto; padding:20px; border:1px solid #ffffff44; border-radius:16px; background:#1f2544; color:white; }
   #settingsDialog::backdrop { background:#0009; }
@@ -659,6 +659,38 @@
   body[data-stage="29"] { background:linear-gradient(160deg,#101629,hsl(300 40% 24%) 60%,hsl(320 48% 42%)); }
   body[data-stage="30"] { background:linear-gradient(160deg,#101629,hsl(310 40% 24%) 60%,hsl(330 48% 42%)); }
 [hidden] { display: none !important; }
+
+/* Responsive layout: separate the statistics and click target into real grid rows. */
+.stats { width:100%; min-width:0; max-width:760px; padding:0 6px; }
+.stage-card { width:100%; }
+.score { overflow-wrap:anywhere; }
+#clickBtn { max-width:100%; }
+#clickBtn .big67 { font-size:clamp(92px, 30vw, 200px); }
+.shop { min-width:0; }
+.ach-header { flex-wrap:wrap; gap:8px; }
+.ach-header h2 { font-size:clamp(16px,5vw,20px); }
+.ach .bar { min-width:12px; }
+.ach .bar-label { font-size:clamp(9px,2.7vw,10px); }
+.ach .info { overflow-wrap:anywhere; }
+.chapter-tab { min-width:0; overflow-wrap:anywhere; }
+.settings-row { flex-wrap:wrap; }
+.settings-row strong { min-width:0; }
+.upgrade:focus-visible, button:focus-visible { outline:2px solid #f9d423; outline-offset:2px; }
+@media (min-width:1100px) and (min-height:540px) {
+ body { grid-template-columns: minmax(240px, 25vw) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; grid-template-areas:'sidebar stats' 'sidebar main' 'sidebar footer'; padding-right: min(392px, 32vw); }
+ .stats { grid-area:stats; margin:clamp(16px,4vh,40px) 0 0; align-self:start; padding:0 12px; }
+ #clickBtn { grid-area:main; margin:0; align-self:center; width:min(100%,320px); height:min(220px,32vh); }
+ #clickBtn .big67 { font-size:clamp(100px,24vh,200px); }
+ .shop { align-self:stretch; max-width:none; max-height:100%; min-height:0; padding:52px 12px 16px 16px; }
+ #achPanel { width:calc(min(392px,32vw) - 12px); }
+ .buttons-row { margin:0 0 16px; }
+}
+@media (max-width:1099px), (max-height:539px) {
+ body { padding-top:54px; }
+ #clickBtn { margin-top:clamp(24px,8vh,80px); }
+ .buttons-row { margin-bottom:12px; }
+}
+@media (max-width:360px) { .ach .ach-top { gap:5px; } .ach .icon { width:28px;height:28px;font-size:17px; } .ach .flip-btn {width:22px;} }
 </style>
 </head>
 <body>
@@ -695,7 +727,7 @@
   </div>
 </div>
 
-<button id="clickBtn"><span class="big67">67</span></button>
+<button id="clickBtn" aria-label="Earn 67s"><span class="big67">67</span></button>
 
 <div class="shop">
   <h2>Upgrades</h2>
@@ -908,7 +940,7 @@ const listEl = $('upgradeList');
 const clickBtn = $('clickBtn');
 
 const costOf = (u) => Math.floor(u.baseCost * Math.pow(u.costMult, u.level));
-const isMaxed = (u) => u.level >= u.maxLevel;
+const isMaxed = (u) => u.level >= u.maxLevel || !Number.isFinite(costOf(u));
 const fmt = (n, fixed = false) => {
   if (!Number.isFinite(n)) return fixed ? '0.000' : '0';
   const trim = value => fixed ? value.toFixed(3) : Number(value.toFixed(3)).toString();
@@ -958,6 +990,7 @@ function render() {
     const cost = maxed ? Infinity : costOf(u);
     const affordable = !maxed && state.score >= cost;
     const div = document.createElement('div');
+    div.tabIndex = 0; div.setAttribute('role','button'); div.setAttribute('aria-disabled', String(!affordable));
     div.className = 'upgrade' + (affordable ? '' : ' locked');
     div.dataset.id = u.id;
     const levelLabel = maxed ? 'MAX' : 'Lv.' + displayLevel(u);
@@ -969,6 +1002,7 @@ function render() {
       </div>
       <div class="cost">${costLabel}</div>`;
     div.onclick = () => buy(u);
+    div.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); buy(u); listEl.querySelector(`[data-id="${u.id}"]`)?.focus(); } };
     listEl.appendChild(div);
   }
 
@@ -978,7 +1012,7 @@ function render() {
 function renderStage() {
   const index = stageIndex(), current = STAGES[index], next = STAGES[index + 1] || {need: FINAL_GOAL};
   document.body.dataset.stage = String(index + 1);
-  if (index > lastRenderedStage) {
+  if (index > lastRenderedStage && preferences.notifications) {
     for (let unlocked = lastRenderedStage + 1; unlocked <= index; unlocked++) showStageToast(unlocked);
     const card = document.querySelector('.stage-card');
     card.classList.remove('unlocked');
@@ -1002,7 +1036,7 @@ function renderStage() {
 function updateScoreDisplay() { scoreEl.textContent = fmt(state.score, true); renderStage(); }
 
 function buy(u) {
-  if (isMaxed(u)) return;
+  if (isMaxed(u) || (u.chapter || 1) > unlockedChapter()) return;
   const cost = costOf(u);
   if (state.score < cost) return;
   state.score -= cost;
@@ -1031,7 +1065,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const FULL_SET_UPGRADE_IDS = ['power', 'auto', 'mega', 'turbo', 'industry', 'empire'];
-const sumUpgradeLevels = s => s.upgrades.reduce((a, u) => a + effectiveLevel(u), 0);
+const sumUpgradeLevels = s => s.upgrades.reduce((a, u) => a + u.level, 0);
 const upgradeLevel = (s, id) => { const u = s.upgrades.find(x => x.id === id); return u ? u.level : 0; };
 const lifetime = s => s.totalEarned;
 const ACHIEVEMENTS = [
@@ -1053,7 +1087,7 @@ const ACHIEVEMENTS = [
   { id:'per_sec_500', chapter:1, group:'production', icon:'🚀', name:'Overdrive', desc:'Reach +500 per second.', progress:s=>({current:Math.min(s.autoPerSec,500),target:500}) },
   { id:'click_power_10', chapter:1, group:'click_power', icon:'💪', name:'Strong Finger', desc:'Reach +10 per click.', progress:s=>({current:Math.min(s.clickPower,10),target:10}) },
   { id:'power_50', chapter:1, group:'click_power', icon:'✊', name:'Iron Fist', desc:'Reach +50 per click.', progress:s=>({current:Math.min(s.clickPower,50),target:50}) },
-  { id:'first_upgrade', chapter:1, group:'upgrades', icon:'🛒', name:'First Purchase', desc:'Buy your first upgrade.', progress:s=>({current:s.upgrades.some(u=>u.id!=='power'&&u.level>0)?1:0,target:1}) },
+  { id:'first_upgrade', chapter:1, group:'upgrades', icon:'🛒', name:'First Purchase', desc:'Buy your first upgrade.', progress:s=>({current:s.upgrades.some(u=>u.level>0)?1:0,target:1}) },
   { id:'upgrades_10', chapter:1, group:'upgrades', icon:'📈', name:'Investor', desc:'Purchase 10 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),10),target:10}) },
   { id:'upgrades_50', chapter:1, group:'upgrades', icon:'🏗️', name:'Tycoon', desc:'Purchase 50 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),50),target:50}) },
   { id:'all_types', chapter:1, group:'collection', icon:'🏆', name:'Full Set', desc:'Own every original upgrade type.', progress:s=>({current:FULL_SET_UPGRADE_IDS.filter(id=>upgradeLevel(s,id)>0 || id==='power').length,target:FULL_SET_UPGRADE_IDS.length}) },
@@ -1089,7 +1123,7 @@ const ACHIEVEMENTS = [
 let unlockedAch = {};
 try {
   const raw = safeGetItem(ACH_KEY);
-  if (raw) unlockedAch = JSON.parse(raw) || {};
+  if (raw) { const parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) unlockedAch = parsed; }
 } catch (e) { unlockedAch = {}; }
 
 function saveAchievements() { safeSetItem(ACH_KEY, JSON.stringify(unlockedAch)); }
@@ -1215,6 +1249,7 @@ function renderAchievements() {
   // Ensure a flip index exists for every group.
   normalizeDisplayIndexes();
 
+  const previousScroll = achListEl.scrollTop;
   achListEl.innerHTML = '';
   for (const g of GROUP_ORDER) {
     const members = GROUPS[g];
@@ -1305,6 +1340,7 @@ function renderAchievements() {
     achRowRefs.push({ ach: current, group: g, unlocked: isUnlocked, fill, label });
   }
 
+  achListEl.scrollTop = previousScroll;
   achUnlockedCountEl.textContent = count;
   achTotalCountEl.textContent = total;
   const chapterTab1 = $('chapter1Tab'), chapterTab2 = $('chapter2Tab');
@@ -1314,7 +1350,7 @@ function renderAchievements() {
   chapterTab2.disabled = !chapter2Unlocked();
   chapterTab2.textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   achProgressFill.style.width = (total ? (count / total) * 100 : 0) + '%';
-  achBadge.textContent = count;
+  achBadge.textContent = ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length;
   achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter()).length}`;
 }
 
@@ -1331,7 +1367,7 @@ function refreshAchievementProgress() {
 
 function updateAchBadge() {
   const count = ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length;
-  achBadge.textContent = count;
+  achBadge.textContent = ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length;
   achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter()).length}`;
 }
 
@@ -1339,7 +1375,7 @@ const achPanel = $('achPanel');
 const achBackdrop = $('achBackdrop');
 const achCloseBtn = $('achClose');
 const achBtn = $('achBtn');
-const wideQuery = window.matchMedia('(min-width: 1100px)');
+const wideQuery = window.matchMedia('(min-width: 1100px) and (min-height: 540px)');
 
 function isWide() { return wideQuery.matches; }
 
@@ -1350,12 +1386,14 @@ function openAchPanel() {
   achBackdrop.classList.add('open');
   achPanel.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  achPanel.inert = false; achCloseBtn.focus();
 }
 function closeAchPanel() {
   achPanel.classList.remove('open');
   achBackdrop.classList.remove('open');
   document.body.style.overflow = '';
   achPanel.setAttribute('aria-hidden', isWide() ? 'false' : 'true');
+  achPanel.inert = !isWide(); if (!isWide()) achBtn.focus();
 }
 
 achBtn.addEventListener('click', openAchPanel);
@@ -1371,10 +1409,12 @@ function syncPanelMode() {
     achBackdrop.classList.remove('open');
     document.body.style.overflow = '';
     achPanel.setAttribute('aria-hidden', 'false');
+    achPanel.inert = false;
     renderAchievements();
   } else {
     if (!achPanel.classList.contains('open')) {
       achPanel.setAttribute('aria-hidden', 'true');
+      achPanel.inert = true;
     }
   }
 }
@@ -1399,7 +1439,7 @@ clickBtn.addEventListener('click', (e) => {
     y = e.clientY;
   }
 
-  if (preferences.floats && preferences.quality !== 'low') {
+  if (preferences.floats && preferences.motion && preferences.quality !== 'low' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const f = document.createElement('div');
   f.className = 'float';
   f.textContent = '+' + fmt(state.clickPower);
@@ -1450,6 +1490,7 @@ function refreshUpgradeLocks() {
     const maxed = isMaxed(u);
     const affordable = !maxed && state.score >= costOf(u);
     rows[i].classList.toggle('locked', !affordable);
+    rows[i].setAttribute('aria-disabled', String(!affordable));
     const costEl = rows[i].querySelector('.cost');
     if (costEl) costEl.textContent = maxed ? 'MAX' : fmt(costOf(u));
   }
@@ -1502,11 +1543,13 @@ modalConfirm.addEventListener('click', () => {
   for (const u of state.upgrades) u.level = 0;
 
   clearToastQueue();
+  clearTimeout(stageToastTimer); $('stageToast').classList.remove('show');
 
   render();
   renderAchievements();
   refreshAchievementProgress();
   checkAchievements();
+  saveNow();
 
   resetBtn.textContent = 'Reset! ✓';
   setTimeout(() => { resetBtn.textContent = 'Reset game'; }, 1200);
@@ -1535,7 +1578,7 @@ function refreshStats(){
   $('statChapter').textContent=unlockedChapter()+' / 3';
   $('statBoost').textContent='+'+stageIndex()*5+'%';
 }
-for(const k of ['quality','motion','floats','notifications']) $(k).addEventListener('change',()=>{preferences[k]=k==='quality'?$(k).value:$(k).checked;applyPreferences();safeSetItem('clicker67_settings',JSON.stringify(preferences));});
+for(const k of ['quality','motion','floats','notifications']) $(k).addEventListener('change',()=>{preferences[k]=k==='quality'?$(k).value:$(k).checked; if(!preferences.notifications){clearToastQueue();$('stageToast').classList.remove('show');} applyPreferences();safeSetItem('clicker67_settings',JSON.stringify(preferences));});
 function settingsPage(stats){$('settingsContent').hidden=stats;$('statsContent').hidden=!stats;$('settingsTab').classList.toggle('active',!stats);$('statsTab').classList.toggle('active',stats);refreshStats();}
 $('settingsTab').onclick=()=>settingsPage(false);
 $('statsTab').onclick=()=>settingsPage(true);
