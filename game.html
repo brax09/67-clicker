@@ -633,9 +633,54 @@
     #clickBtn .big67 { font-size: 140px; }
   }
 
+
+  .stats { margin-top: max(0px, calc(2.5vh - 8px)); }
+  @media (min-width:1100px) { .stats { margin-top: calc(20px + 2.5vh); } }
+  @media (min-width:1100px) and (max-height:650px) { .stats { margin-top:2.5vh; } }
+  #settingsBtn { position:fixed; top:10px; left:10px; z-index:100; width:32px; height:32px; border:1px solid #ffffff44; border-radius:8px; color:#f9d423; background:#16213e; cursor:pointer; font-size:20px; }
+  #settingsDialog { position:fixed; inset:0; margin:auto; width:min(440px,94vw); max-height:85dvh; overflow:auto; padding:20px; border:1px solid #ffffff44; border-radius:16px; background:#1f2544; color:white; }
+  #settingsDialog::backdrop { background:#0009; }
+  .settings-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .settings-head h2 { color:#f9d423; font-size:20px; }
+  .settings-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #ffffff22; font-size:14px; }
+  .settings-row select { background:#16213e; color:white; border:1px solid #ffffff44; border-radius:6px; padding:6px; }
+  .settings-row strong { text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  body[data-quality="medium"] .stage-toast, body[data-quality="medium"] .ach-toast { box-shadow:none; }
+  body[data-quality="low"] *, body[data-motion="off"] * { animation:none !important; transition:none !important; }
+  body[data-quality="low"] .stage-toast, body[data-quality="low"] .ach-toast, body[data-quality="low"] #achPanel { box-shadow:none; }
+  body[data-stage="21"] { background:linear-gradient(160deg,#101629,hsl(220 40% 24%) 60%,hsl(240 48% 42%)); }
+  body[data-stage="22"] { background:linear-gradient(160deg,#101629,hsl(230 40% 24%) 60%,hsl(250 48% 42%)); }
+  body[data-stage="23"] { background:linear-gradient(160deg,#101629,hsl(240 40% 24%) 60%,hsl(260 48% 42%)); }
+  body[data-stage="24"] { background:linear-gradient(160deg,#101629,hsl(250 40% 24%) 60%,hsl(270 48% 42%)); }
+  body[data-stage="25"] { background:linear-gradient(160deg,#101629,hsl(260 40% 24%) 60%,hsl(280 48% 42%)); }
+  body[data-stage="26"] { background:linear-gradient(160deg,#101629,hsl(270 40% 24%) 60%,hsl(290 48% 42%)); }
+  body[data-stage="27"] { background:linear-gradient(160deg,#101629,hsl(280 40% 24%) 60%,hsl(300 48% 42%)); }
+  body[data-stage="28"] { background:linear-gradient(160deg,#101629,hsl(290 40% 24%) 60%,hsl(310 48% 42%)); }
+  body[data-stage="29"] { background:linear-gradient(160deg,#101629,hsl(300 40% 24%) 60%,hsl(320 48% 42%)); }
+  body[data-stage="30"] { background:linear-gradient(160deg,#101629,hsl(310 40% 24%) 60%,hsl(330 48% 42%)); }
 </style>
 </head>
 <body>
+<button id="settingsBtn" aria-label="Open settings" title="Settings">⚙</button>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="settings-head"><h2 id="settingsTitle">Settings &amp; Stats</h2><button class="ach-close" id="settingsClose" aria-label="Close settings">×</button></div>
+  <div class="chapter-tabs"><button class="chapter-tab active" id="settingsTab">Settings</button><button class="chapter-tab" id="statsTab">Stats</button></div>
+  <section id="settingsContent">
+    <label class="settings-row">Graphics quality<select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+    <label class="settings-row">Animations<input type="checkbox" id="motion"></label>
+    <label class="settings-row">Floating click numbers<input type="checkbox" id="floats"></label>
+    <label class="settings-row">Achievement notifications<input type="checkbox" id="notifications"></label>
+  </section>
+  <section id="statsContent" hidden>
+    <div class="settings-row">Total 67 earnings<strong id="statEarned"></strong></div>
+    <div class="settings-row">Total upgrades purchased<strong id="statUpgrades"></strong></div>
+    <div class="settings-row">Total clicks<strong id="statClicks"></strong></div>
+    <div class="settings-row">Current balance<strong id="statBalance"></strong></div>
+    <div class="settings-row">Current chapter<strong id="statChapter"></strong></div>
+    <div class="settings-row">Production boost<strong id="statBoost"></strong></div>
+  </section>
+</dialog>
+
 
 <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
 <div class="stats">
@@ -675,12 +720,13 @@
 <aside id="achPanel" aria-hidden="true" aria-label="Achievements">
   <div class="ach-header">
     <h2>Achievements</h2>
-    <span class="header-count" id="achHeaderCount">0 / 37</span>
+    <span class="header-count" id="achHeaderCount">0 / 21</span>
     <button class="ach-close" id="achClose" aria-label="Close achievements">×</button>
   </div>
   <div class="chapter-tabs">
     <button class="chapter-tab active" id="chapter1Tab" data-chapter="1">Chapter 1</button>
     <button class="chapter-tab" id="chapter2Tab" data-chapter="2" disabled>Chapter 2 · Locked</button>
+    <button class="chapter-tab" id="chapter3Tab" data-chapter="3" disabled>Chapter 3 · Locked</button>
   </div>
   <div class="ach-summary">
     Unlocked <span class="count" id="achUnlockedCount">0</span> / <span id="achTotalCount">0</span>
@@ -703,14 +749,18 @@ const state = {
     { id: 'turbo',    name: 'Turbo Bot',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0, maxLevel: Infinity },
     { id: 'industry', name: '67 Industry',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0, maxLevel: Infinity },
     { id: 'empire',   name: '67 Empire',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0, maxLevel: Infinity },
-    { id: 'quantum',  name: 'Quantum Tap',     desc: '+10 per click',   baseCost: 25000, costMult: 1.27, level: 0, maxLevel: Infinity },
+    { id: 'quantum',  name: 'Quantum Tap',     desc: '+2 per click',   baseCost: 25000, costMult: 1.27, level: 0, maxLevel: Infinity },
     { id: 'factory',  name: '67 Factory',      desc: '+500 per second', baseCost: 50000, costMult: 1.28, level: 0, maxLevel: Infinity },
-    { id: 'overlord', name: '67 Overlord',     desc: '+40 per click',   baseCost: 250000, costMult: 1.30, level: 0, maxLevel: Infinity },
+    { id: 'overlord', name: '67 Overlord',     desc: '+8 per click',   baseCost: 250000, costMult: 1.30, level: 0, maxLevel: Infinity },
     { id: 'singularity', name: 'Singularity', desc: '+2,500 per second', baseCost: 1000000, costMult: 1.32, level: 0, maxLevel: Infinity },
     { id: 'neutron', name: 'Neutron Engine', desc: '+50,000 per second', baseCost: 25000000, costMult: 1.34, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'dimension', name: 'Dimension Shifter', desc: '+1,000 per click', baseCost: 45000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'dimension', name: 'Dimension Shifter', desc: '+200 per click', baseCost: 45000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
     { id: 'multiverse', name: 'Multiverse Foundry', desc: '+100,000 per second', baseCost: 85000000, costMult: 1.38, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'infinity', name: 'Infinity Core', desc: '+2,000 per click', baseCost: 150000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'infinity', name: 'Infinity Core', desc: '+400 per click', baseCost: 150000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'stellar', name: 'Stellar Reactor', desc: '+500,000 per second', baseCost: 250000000, costMult: 1.42, level: 0, maxLevel: Infinity, chapter: 3 },
+    { id: 'void', name: 'Void Engine', desc: '+1,200,000 per second', baseCost: 450000000, costMult: 1.44, level: 0, maxLevel: Infinity, chapter: 3 },
+    { id: 'nexus', name: 'Reality Nexus', desc: '+2,500 per click', baseCost: 700000000, costMult: 1.46, level: 0, maxLevel: Infinity, chapter: 3 },
+    { id: 'eternal', name: 'Eternal Forge', desc: '+3,000,000 per second', baseCost: 1100000000, costMult: 1.48, level: 0, maxLevel: Infinity, chapter: 3 },
   ],
   autoPerSec: 0,
   lastTick: Date.now(),
@@ -803,18 +853,32 @@ const CHAPTER_1_STAGES = [
 // across a much larger range, with new high-tier upgrades to support it.
 const CHAPTER_2_STAGES = [
   { name: 'Beyond the Legend', need: 25000000 },
-  { name: 'Quantum Frontier', need: 34000000 },
-  { name: 'Neutron Network', need: 46000000 },
-  { name: 'Dimensional Pioneer', need: 62000000 },
-  { name: 'Galactic Architect', need: 82000000 },
-  { name: 'Multiverse Mogul', need: 106000000 },
-  { name: 'Reality Engineer', need: 134000000 },
-  { name: 'Infinity Ascendant', need: 166000000 },
-  { name: 'Omniversal Icon', need: 205000000 },
-  { name: 'The Eternal 67', need: 250000000 }
+  { name: 'Quantum Frontier', need: 30000000 },
+  { name: 'Neutron Network', need: 38000000 },
+  { name: 'Dimensional Pioneer', need: 49000000 },
+  { name: 'Galactic Architect', need: 63000000 },
+  { name: 'Multiverse Mogul', need: 81000000 },
+  { name: 'Reality Engineer', need: 104000000 },
+  { name: 'Infinity Ascendant', need: 132000000 },
+  { name: 'Omniversal Icon', need: 165000000 },
+  { name: 'The Eternal 67', need: 204000000 }
 ];
-const STAGES = [...CHAPTER_1_STAGES, ...CHAPTER_2_STAGES];
-const chapterForStage = index => index < 10 ? 1 : 2;
+const CHAPTER_3_STAGES = [
+  { name: 'The Third Horizon', need: 250000000 },
+  { name: 'Stellar Dominion', need: 300000000 },
+  { name: 'Reality Weaver', need: 365000000 },
+  { name: 'Cosmic Nexus', need: 445000000 },
+  { name: 'Eternal Engine', need: 545000000 },
+  { name: 'Void Architect', need: 670000000 },
+  { name: 'Beyond Infinity', need: 825000000 },
+  { name: 'Omniversal Forge', need: 1015000000 },
+  { name: 'Transcendent 67', need: 1245000000 },
+  { name: 'The Final Horizon', need: 1520000000 }
+];
+const FINAL_GOAL = 1850000000;
+const STAGES = [...CHAPTER_1_STAGES, ...CHAPTER_2_STAGES, ...CHAPTER_3_STAGES];
+const chapterForStage = index => Math.floor(index / 10) + 1;
+const unlockedChapter = () => state.totalEarned >= 250000000 ? 3 : state.totalEarned >= 25000000 ? 2 : 1;
 const chapter2Unlocked = () => state.totalEarned >= 25000000;
 const stageIndex = () => {
   let index = 0;
@@ -847,6 +911,7 @@ const isMaxed = (u) => u.level >= u.maxLevel;
 const fmt = (n, fixed = false) => {
   if (!Number.isFinite(n)) return fixed ? '0.000' : '0';
   const trim = value => fixed ? value.toFixed(3) : Number(value.toFixed(3)).toString();
+  if (Math.abs(n) >= 1e9) return trim(n / 1e9) + 'B';
   if (Math.abs(n) >= 1e6) return trim(n / 1e6) + 'M';
   if (Math.abs(n) >= 1e3) return trim(n / 1e3) + 'k';
   return trim(n);
@@ -864,8 +929,8 @@ const effectiveLevel = (u) => (u.id === 'power' ? u.level + 1 : u.level);
 function recalc() {
   const lvl = Object.fromEntries(state.upgrades.map(u => [u.id, u.level]));
   const boost = stageBoost();
-  state.clickPower = (1 + lvl.power + lvl.mega * 5 + lvl.quantum * 10 + lvl.overlord * 40 + lvl.dimension * 1000 + lvl.infinity * 2000) * boost;
-  state.autoPerSec = (lvl.auto + lvl.turbo * 5 + lvl.industry * 20 + lvl.empire * 100 + lvl.factory * 500 + lvl.singularity * 2500 + lvl.neutron * 50000 + lvl.multiverse * 100000) * boost;
+  state.clickPower = (1 + lvl.power + lvl.mega * 5 + lvl.quantum * 2 + lvl.overlord * 8 + lvl.dimension * 200 + lvl.infinity * 400 + lvl.nexus * 2500) * boost;
+  state.autoPerSec = (lvl.auto + lvl.turbo * 5 + lvl.industry * 20 + lvl.empire * 100 + lvl.factory * 500 + lvl.singularity * 2500 + lvl.neutron * 50000 + lvl.multiverse * 100000 + lvl.stellar * 500000 + lvl.void * 1200000 + lvl.eternal * 3000000) * boost;
 }
 
 function serializeState() {
@@ -887,7 +952,7 @@ function render() {
   renderStage();
 
   listEl.innerHTML = '';
-  for (const u of state.upgrades.filter(up => !up.chapter || chapter2Unlocked())) {
+  for (const u of state.upgrades.filter(up => (up.chapter || 1) <= unlockedChapter())) {
     const maxed = isMaxed(u);
     const cost = maxed ? Infinity : costOf(u);
     const affordable = !maxed && state.score >= cost;
@@ -910,7 +975,7 @@ function render() {
 }
 
 function renderStage() {
-  const index = stageIndex(), current = STAGES[index], next = STAGES[index + 1];
+  const index = stageIndex(), current = STAGES[index], next = STAGES[index + 1] || {need: FINAL_GOAL};
   document.body.dataset.stage = String(index + 1);
   if (index > lastRenderedStage) {
     for (let unlocked = lastRenderedStage + 1; unlocked <= index; unlocked++) showStageToast(unlocked);
@@ -924,10 +989,12 @@ function renderStage() {
   const progress = next ? Math.max(0, Math.min(100, ((state.totalEarned - current.need) / (next.need - current.need)) * 100)) : 100;
   $('stageName').textContent = `Stage ${index % 10 + 1} · ${current.name}`;
   $('stageNumber').textContent = `${index % 10 + 1} / 10`;
+  $('chapter3Tab').disabled = unlockedChapter() < 3;
+  $('chapter3Tab').textContent = unlockedChapter() >= 3 ? 'Chapter 3' : 'Chapter 3 · Locked';
   $('chapter2Tab').disabled = !chapter2Unlocked();
   $('chapter2Tab').textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   $('stageFill').style.width = progress + '%';
-  $('stageProgress').textContent = next ? `${fmt(state.totalEarned, true)} / ${fmt(next.need, true)} lifetime 67s` : 'CHAPTER 2 COMPLETE';
+  $('stageProgress').textContent = state.totalEarned < FINAL_GOAL ? `${fmt(state.totalEarned, true)} / ${fmt(next.need, true)} lifetime 67s` : 'CHAPTER 3 COMPLETE';
   $('stageBonus').textContent = `+${index * 5}% boost`;
 }
 function updateScoreDisplay() { scoreEl.textContent = fmt(state.score, true); renderStage(); }
@@ -971,7 +1038,6 @@ const ACHIEVEMENTS = [
   { id:'clicks_100', chapter:1, group:'clicks', icon:'💯', name:'Century Clicker', desc:'Click 100 times.', progress:s=>({current:Math.min(s.clickCount,100),target:100}) },
   { id:'clicks_1000', chapter:1, group:'clicks', icon:'🔥', name:'Thousand Taps', desc:'Click 1,000 times.', progress:s=>({current:Math.min(s.clickCount,1000),target:1000}) },
   { id:'clicks_10000', chapter:1, group:'clicks', icon:'🖱️', name:'Click Machine', desc:'Click 10,000 times.', progress:s=>({current:Math.min(s.clickCount,10000),target:10000}) },
-  { id:'clicks_50000', chapter:1, group:'clicks', icon:'⚡', name:'Relentless', desc:'Click 50,000 times.', progress:s=>({current:Math.min(s.clickCount,50000),target:50000}) },
   { id:'score_100', chapter:1, group:'wealth', icon:'✨', name:'Getting Started', desc:'Hold 100 67s at once.', progress:s=>({current:Math.min(s.score,100),target:100}) },
   { id:'score_1000', chapter:1, group:'wealth', icon:'💎', name:'Four Figures', desc:'Hold 1,000 67s at once.', progress:s=>({current:Math.min(s.score,1000),target:1000}) },
   { id:'score_10000', chapter:1, group:'wealth', icon:'👑', name:'67 Royalty', desc:'Hold 10,000 67s at once.', progress:s=>({current:Math.min(s.score,10000),target:10000}) },
@@ -993,18 +1059,29 @@ const ACHIEVEMENTS = [
   { id:'c2_unlock', chapter:2, group:'chapter', icon:'🌌', name:'Beyond the Legend', desc:'Unlock Chapter 2.', progress:s=>({current:chapter2Unlocked()?1:0,target:1}) },
   { id:'c2_stage3', chapter:2, group:'chapter', icon:'🪐', name:'New Horizons', desc:'Reach Chapter 2 Stage 3.', progress:s=>({current:Math.min(Math.max(0,stageIndex()-11),1),target:1}) },
   { id:'c2_stage5', chapter:2, group:'chapter', icon:'🌠', name:'Galactic Architect', desc:'Reach Chapter 2 Stage 5.', progress:s=>({current:Math.min(Math.max(0,stageIndex()-13),1),target:1}) },
-  { id:'c2_finish', chapter:2, group:'chapter', icon:'♾️', name:'The Eternal 67', desc:'Complete all 10 stages of Chapter 2.', progress:s=>({current:stageIndex()>=19?1:0,target:1}) },
+  { id:'c2_finish', chapter:2, group:'chapter', icon:'♾️', name:'The Eternal 67', desc:'Complete all 10 stages of Chapter 2.', progress:s=>({current:state.totalEarned>=250000000?1:0,target:1}) },
   { id:'c2_earned_100m', chapter:2, group:'lifetime', icon:'💰', name:'Hundred Million Club', desc:'Earn 100 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000000),target:100000000}) },
   { id:'c2_earned_250m', chapter:2, group:'lifetime', icon:'🌐', name:'Quarter-Billion Club', desc:'Earn 250 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),250000000),target:250000000}) },
   { id:'c2_earned_1b', chapter:2, group:'lifetime', icon:'🏛️', name:'Billionaire', desc:'Earn 1 billion 67s in total.', progress:s=>({current:Math.min(lifetime(s),1000000000),target:1000000000}) },
+  { id:'clicks_50000', chapter:2, group:'clicks', icon:'⚡', name:'Relentless', desc:'Click 50,000 times.', progress:s=>({current:Math.min(s.clickCount,50000),target:50000}) },
   { id:'c2_clicks_100k', chapter:2, group:'clicks', icon:'🧬', name:'Click Singularity', desc:'Click 100,000 times.', progress:s=>({current:Math.min(s.clickCount,100000),target:100000}) },
-  { id:'c2_clicks_250k', chapter:2, group:'clicks', icon:'🌀', name:'Infinite Tapping', desc:'Click 250,000 times.', progress:s=>({current:Math.min(s.clickCount,250000),target:250000}) },
   { id:'c2_power_100k', chapter:2, group:'click_power', icon:'☄️', name:'Reality Breaker', desc:'Reach +10,000 per click.', progress:s=>({current:Math.min(s.clickPower,10000),target:10000}) },
   { id:'c2_power_1m', chapter:2, group:'click_power', icon:'✨', name:'Infinity Touch', desc:'Reach +100,000 per click.', progress:s=>({current:Math.min(s.clickPower,100000),target:100000}) },
   { id:'c2_sec_1m', chapter:2, group:'production', icon:'⚛️', name:'Starforge', desc:'Reach +500,000 per second.', progress:s=>({current:Math.min(s.autoPerSec,500000),target:500000}) },
   { id:'c2_sec_10m', chapter:2, group:'production', icon:'🌌', name:'Cosmic Conveyor', desc:'Reach +1 million per second.', progress:s=>({current:Math.min(s.autoPerSec,1000000),target:1000000}) },
   { id:'c2_upgrades_100', chapter:2, group:'upgrades', icon:'🧰', name:'Master Investor', desc:'Purchase 100 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),100),target:100}) },
   { id:'c2_new_upgrades', chapter:2, group:'collection', icon:'🔭', name:'Beyond Technology', desc:'Own all four Chapter 2 upgrades.', progress:s=>({current:['neutron','dimension','multiverse','infinity'].filter(id=>upgradeLevel(s,id)>0).length,target:4}) },
+  { id:'c3_unlock', chapter:3, group:'chapter', icon:'✦', name:'Third Horizon', desc:'Unlock Chapter 3.', progress:s=>({current:Math.min(unlockedChapter()>=3?1:0,1),target:1}) },
+  { id:'c3_stage5', chapter:3, group:'chapter', icon:'✦', name:'Cosmic Nexus', desc:'Reach Chapter 3 Stage 5.', progress:s=>({current:Math.min(stageIndex()>=24?1:0,1),target:1}) },
+  { id:'c3_finish', chapter:3, group:'chapter', icon:'✦', name:'Final Horizon', desc:'Complete Chapter 3.', progress:s=>({current:Math.min(s.totalEarned>=FINAL_GOAL?1:0,1),target:1}) },
+  { id:'c3_earned500m', chapter:3, group:'lifetime', icon:'✦', name:'Half a Billion', desc:'Earn 500 million 67s.', progress:s=>({current:Math.min(s.totalEarned,500000000),target:500000000}) },
+  { id:'c3_earned1b', chapter:3, group:'lifetime', icon:'✦', name:'Ten Digits', desc:'Earn 1 billion 67s.', progress:s=>({current:Math.min(s.totalEarned,1000000000),target:1000000000}) },
+  { id:'c3_earned185b', chapter:3, group:'lifetime', icon:'✦', name:'Transcendence', desc:'Earn 1.85 billion 67s.', progress:s=>({current:Math.min(s.totalEarned,1850000000),target:1850000000}) },
+  { id:'c3_sec2m', chapter:3, group:'production', icon:'✦', name:'Stellar Stream', desc:'Reach +2 million per second.', progress:s=>({current:Math.min(s.autoPerSec,2000000),target:2000000}) },
+  { id:'c3_sec10m', chapter:3, group:'production', icon:'✦', name:'Eternal Flow', desc:'Reach +10 million per second.', progress:s=>({current:Math.min(s.autoPerSec,10000000),target:10000000}) },
+  { id:'c3_power20k', chapter:3, group:'click_power', icon:'✦', name:'Reality Tap', desc:'Reach +20,000 per click.', progress:s=>({current:Math.min(s.clickPower,20000),target:20000}) },
+  { id:'c3_upgrades200', chapter:3, group:'upgrades', icon:'✦', name:'Industrial Titan', desc:'Purchase 200 upgrade levels.', progress:s=>({current:Math.min(s.upgrades.reduce((n,u)=>n+u.level,0),200),target:200}) },
+  { id:'c3_collection', chapter:3, group:'collection', icon:'✦', name:'Final Arsenal', desc:'Own all four Chapter 3 upgrades.', progress:s=>({current:Math.min(['stellar','void','nexus','eternal'].filter(id=>upgradeLevel(s,id)>0).length,4),target:4}) },
 ];
 
 let unlockedAch = {};
@@ -1067,7 +1144,7 @@ function clearToastQueue() {
 function checkAchievements() {
   const newly = [];
   for (const a of ACHIEVEMENTS) {
-    if (unlockedAch[a.id]) continue;
+    if (a.chapter > unlockedChapter() || unlockedAch[a.id]) continue;
     const p = a.progress(state);
     if (p.current >= p.target) {
       unlockedAch[a.id] = true;
@@ -1076,7 +1153,7 @@ function checkAchievements() {
   }
   if (newly.length) {
     saveAchievements();
-    newly.forEach(n => enqueueToast(n));
+    if (preferences.notifications) newly.forEach(n => enqueueToast(n));
     renderAchievements();
   }
   updateAchBadge();
@@ -1231,11 +1308,12 @@ function renderAchievements() {
   const chapterTab1 = $('chapter1Tab'), chapterTab2 = $('chapter2Tab');
   chapterTab1.classList.toggle('active', selectedAchChapter === 1);
   chapterTab2.classList.toggle('active', selectedAchChapter === 2);
+  $('chapter3Tab').classList.toggle('active', selectedAchChapter === 3);
   chapterTab2.disabled = !chapter2Unlocked();
   chapterTab2.textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   achProgressFill.style.width = (total ? (count / total) * 100 : 0) + '%';
   achBadge.textContent = count;
-  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => unlockedAch[a.id]).length} / ${ACHIEVEMENTS.length}`;
+  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter()).length}`;
 }
 
 function refreshAchievementProgress() {
@@ -1250,9 +1328,9 @@ function refreshAchievementProgress() {
 }
 
 function updateAchBadge() {
-  const count = ACHIEVEMENTS.filter(a => unlockedAch[a.id]).length;
+  const count = ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length;
   achBadge.textContent = count;
-  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => unlockedAch[a.id]).length} / ${ACHIEVEMENTS.length}`;
+  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter()).length}`;
 }
 
 const achPanel = $('achPanel');
@@ -1319,6 +1397,7 @@ clickBtn.addEventListener('click', (e) => {
     y = e.clientY;
   }
 
+  if (preferences.floats && preferences.quality !== 'low') {
   const f = document.createElement('div');
   f.className = 'float';
   f.textContent = '+' + fmt(state.clickPower);
@@ -1326,6 +1405,7 @@ clickBtn.addEventListener('click', (e) => {
   f.style.top  = (y - 20) + 'px';
   document.body.appendChild(f);
   setTimeout(() => f.remove(), 800);
+  }
 
   render();
   checkAchievements();
@@ -1337,7 +1417,7 @@ const normalizeScore = () => {
 };
 
 function tick() {
-  const wasChapter2Unlocked = chapter2Unlocked();
+  const previousChapter = unlockedChapter();
   const now = Date.now();
   const elapsed = (now - state.lastTick) / 1000;
   state.lastTick = now;
@@ -1354,7 +1434,10 @@ function tick() {
     refreshAchievementProgress();
   }
   updateScoreDisplay();
-  if (!wasChapter2Unlocked && chapter2Unlocked()) { render(); checkAchievements(); }
+  perClickEl.textContent = fmt(state.clickPower);
+  perSecEl.textContent = fmt(state.autoPerSec);
+  if ($('settingsDialog').open) refreshStats();
+  if (previousChapter !== unlockedChapter()) { render(); checkAchievements(); }
 }
 
 function refreshUpgradeLocks() {
@@ -1429,8 +1512,35 @@ modalConfirm.addEventListener('click', () => {
 
 
 
-$('chapter1Tab').addEventListener('click', () => { selectedAchChapter = 1; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
-$('chapter2Tab').addEventListener('click', () => { if (!chapter2Unlocked()) return; selectedAchChapter = 2; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
+$('chapter1Tab').addEventListener('click', () => { selectedAchChapter = 1; for (const key of Object.keys(displayIndex)) delete displayIndex[key]; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
+$('chapter3Tab').addEventListener('click', () => { if (unlockedChapter() < 3) return; selectedAchChapter = 3; for (const key of Object.keys(displayIndex)) delete displayIndex[key]; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
+$('chapter2Tab').addEventListener('click', () => { if (!chapter2Unlocked()) return; selectedAchChapter = 2; for (const key of Object.keys(displayIndex)) delete displayIndex[key]; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
+
+
+const preferences = {quality:'high', motion:true, floats:true, notifications:true};
+try { const stored = JSON.parse(safeGetItem('clicker67_settings') || '{}'); if (['high','medium','low'].includes(stored.quality)) preferences.quality=stored.quality; for (const k of ['motion','floats','notifications']) if(typeof stored[k]==='boolean') preferences[k]=stored[k]; } catch(e) {}
+function applyPreferences(){
+  document.body.dataset.quality=preferences.quality;
+  document.body.dataset.motion=preferences.motion?'on':'off';
+  $('quality').value=preferences.quality;
+  for(const k of ['motion','floats','notifications']) $(k).checked=preferences[k];
+}
+function refreshStats(){
+  $('statEarned').textContent=state.totalEarned.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
+  $('statUpgrades').textContent=state.upgrades.reduce((n,u)=>n+u.level,0).toLocaleString('en-US');
+  $('statClicks').textContent=state.clickCount.toLocaleString('en-US');
+  $('statBalance').textContent=fmt(state.score,true);
+  $('statChapter').textContent=unlockedChapter()+' / 3';
+  $('statBoost').textContent='+'+stageIndex()*5+'%';
+}
+for(const k of ['quality','motion','floats','notifications']) $(k).addEventListener('change',()=>{preferences[k]=k==='quality'?$(k).value:$(k).checked;applyPreferences();safeSetItem('clicker67_settings',JSON.stringify(preferences));});
+function settingsPage(stats){$('settingsContent').hidden=stats;$('statsContent').hidden=!stats;$('settingsTab').classList.toggle('active',!stats);$('statsTab').classList.toggle('active',stats);refreshStats();}
+$('settingsTab').onclick=()=>settingsPage(false);
+$('statsTab').onclick=()=>settingsPage(true);
+$('settingsBtn').onclick=()=>{settingsPage(false);$('settingsDialog').showModal();};
+$('settingsClose').onclick=()=>$('settingsDialog').close();
+$('settingsDialog').addEventListener('click',e=>{if(e.target===$('settingsDialog')) {const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
+applyPreferences();
 
 renderAchievements();
 syncPanelMode();
