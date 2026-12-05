@@ -658,6 +658,7 @@
   body[data-stage="28"] { background:linear-gradient(160deg,#101629,hsl(290 40% 24%) 60%,hsl(310 48% 42%)); }
   body[data-stage="29"] { background:linear-gradient(160deg,#101629,hsl(300 40% 24%) 60%,hsl(320 48% 42%)); }
   body[data-stage="30"] { background:linear-gradient(160deg,#101629,hsl(310 40% 24%) 60%,hsl(330 48% 42%)); }
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -726,7 +727,7 @@
   <div class="chapter-tabs">
     <button class="chapter-tab active" id="chapter1Tab" data-chapter="1">Chapter 1</button>
     <button class="chapter-tab" id="chapter2Tab" data-chapter="2" disabled>Chapter 2 · Locked</button>
-    <button class="chapter-tab" id="chapter3Tab" data-chapter="3" disabled>Chapter 3 · Locked</button>
+    <button class="chapter-tab" id="chapter3Tab" data-chapter="3" disabled hidden>Chapter 3 · Locked</button>
   </div>
   <div class="ach-summary">
     Unlocked <span class="count" id="achUnlockedCount">0</span> / <span id="achTotalCount">0</span>
@@ -749,14 +750,14 @@ const state = {
     { id: 'turbo',    name: 'Turbo Bot',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0, maxLevel: Infinity },
     { id: 'industry', name: '67 Industry',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0, maxLevel: Infinity },
     { id: 'empire',   name: '67 Empire',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0, maxLevel: Infinity },
-    { id: 'quantum',  name: 'Quantum Tap',     desc: '+2 per click',   baseCost: 25000, costMult: 1.27, level: 0, maxLevel: Infinity },
+    { id: 'quantum',  name: 'Quantum Tap',     desc: '+10 per click',   baseCost: 5000, costMult: 1.27, level: 0, maxLevel: Infinity },
     { id: 'factory',  name: '67 Factory',      desc: '+500 per second', baseCost: 50000, costMult: 1.28, level: 0, maxLevel: Infinity },
-    { id: 'overlord', name: '67 Overlord',     desc: '+8 per click',   baseCost: 250000, costMult: 1.30, level: 0, maxLevel: Infinity },
+    { id: 'overlord', name: '67 Overlord',     desc: '+40 per click',   baseCost: 50000, costMult: 1.30, level: 0, maxLevel: Infinity },
     { id: 'singularity', name: 'Singularity', desc: '+2,500 per second', baseCost: 1000000, costMult: 1.32, level: 0, maxLevel: Infinity },
     { id: 'neutron', name: 'Neutron Engine', desc: '+50,000 per second', baseCost: 25000000, costMult: 1.34, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'dimension', name: 'Dimension Shifter', desc: '+200 per click', baseCost: 45000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'dimension', name: 'Dimension Shifter', desc: '+1,000 per click', baseCost: 9000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
     { id: 'multiverse', name: 'Multiverse Foundry', desc: '+100,000 per second', baseCost: 85000000, costMult: 1.38, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'infinity', name: 'Infinity Core', desc: '+400 per click', baseCost: 150000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'infinity', name: 'Infinity Core', desc: '+2,000 per click', baseCost: 30000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
     { id: 'stellar', name: 'Stellar Reactor', desc: '+500,000 per second', baseCost: 250000000, costMult: 1.42, level: 0, maxLevel: Infinity, chapter: 3 },
     { id: 'void', name: 'Void Engine', desc: '+1,200,000 per second', baseCost: 450000000, costMult: 1.44, level: 0, maxLevel: Infinity, chapter: 3 },
     { id: 'nexus', name: 'Reality Nexus', desc: '+2,500 per click', baseCost: 700000000, costMult: 1.46, level: 0, maxLevel: Infinity, chapter: 3 },
@@ -929,7 +930,7 @@ const effectiveLevel = (u) => (u.id === 'power' ? u.level + 1 : u.level);
 function recalc() {
   const lvl = Object.fromEntries(state.upgrades.map(u => [u.id, u.level]));
   const boost = stageBoost();
-  state.clickPower = (1 + lvl.power + lvl.mega * 5 + lvl.quantum * 2 + lvl.overlord * 8 + lvl.dimension * 200 + lvl.infinity * 400 + lvl.nexus * 2500) * boost;
+  state.clickPower = (1 + lvl.power + lvl.mega * 5 + lvl.quantum * 10 + lvl.overlord * 40 + lvl.dimension * 1000 + lvl.infinity * 2000 + lvl.nexus * 2500) * boost;
   state.autoPerSec = (lvl.auto + lvl.turbo * 5 + lvl.industry * 20 + lvl.empire * 100 + lvl.factory * 500 + lvl.singularity * 2500 + lvl.neutron * 50000 + lvl.multiverse * 100000 + lvl.stellar * 500000 + lvl.void * 1200000 + lvl.eternal * 3000000) * boost;
 }
 
@@ -952,7 +953,7 @@ function render() {
   renderStage();
 
   listEl.innerHTML = '';
-  for (const u of state.upgrades.filter(up => (up.chapter || 1) <= unlockedChapter())) {
+  for (const u of state.upgrades.filter(up => (up.chapter || 1) <= unlockedChapter()).sort((a, b) => a.baseCost - b.baseCost)) {
     const maxed = isMaxed(u);
     const cost = maxed ? Infinity : costOf(u);
     const affordable = !maxed && state.score >= cost;
@@ -989,6 +990,7 @@ function renderStage() {
   const progress = next ? Math.max(0, Math.min(100, ((state.totalEarned - current.need) / (next.need - current.need)) * 100)) : 100;
   $('stageName').textContent = `Stage ${index % 10 + 1} · ${current.name}`;
   $('stageNumber').textContent = `${index % 10 + 1} / 10`;
+  $('chapter3Tab').hidden = unlockedChapter() < 2;
   $('chapter3Tab').disabled = unlockedChapter() < 3;
   $('chapter3Tab').textContent = unlockedChapter() >= 3 ? 'Chapter 3' : 'Chapter 3 · Locked';
   $('chapter2Tab').disabled = !chapter2Unlocked();
@@ -1443,7 +1445,7 @@ function tick() {
 function refreshUpgradeLocks() {
   const rows = listEl.children;
   for (let i = 0; i < rows.length; i++) {
-    const u = state.upgrades[i];
+    const u = state.upgrades.find(up => up.id === rows[i].dataset.id);
     if (!u) continue;
     const maxed = isMaxed(u);
     const affordable = !maxed && state.score >= costOf(u);
@@ -1529,7 +1531,7 @@ function refreshStats(){
   $('statEarned').textContent=state.totalEarned.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
   $('statUpgrades').textContent=state.upgrades.reduce((n,u)=>n+u.level,0).toLocaleString('en-US');
   $('statClicks').textContent=state.clickCount.toLocaleString('en-US');
-  $('statBalance').textContent=fmt(state.score,true);
+  $('statBalance').textContent=state.score.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
   $('statChapter').textContent=unlockedChapter()+' / 3';
   $('statBoost').textContent='+'+stageIndex()*5+'%';
 }
