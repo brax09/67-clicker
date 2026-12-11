@@ -838,6 +838,22 @@ body[data-quality="low"] #upgradeList {mask-image:none;}
 body[data-quality="low"] .float,body[data-motion="off"] .float {display:none;}
 @media(prefers-reduced-motion:reduce){body * {animation:none!important;transition:none!important;}body .float{display:none;}}
 
+/* v10: compact contextual help and a cosmetic cookie style. */
+.game-hint {font-size:11px;line-height:1.45;color:#d0d8ed;}
+.stage-help {margin-top:7px;}
+.shop-help {margin:3px 0 0;font-size:11px;line-height:1.35;font-weight:400;color:#d0d8ed;}
+.ach-help {margin:0 0 8px;flex-shrink:0;}
+.help-details {margin:10px 0;padding:9px 11px;border:1px solid #ffffff26;border-radius:8px;background:#ffffff08;font-size:12px;line-height:1.5;color:#d0d8ed;}
+.help-details summary {cursor:pointer;font-weight:700;color:#eaf7ff;}
+.help-details p {margin-top:7px;}
+.settings-copy {flex:1;min-width:130px;}
+.settings-copy small {display:block;margin-top:4px;color:#d0d8ed;font-size:11px;line-height:1.4;}
+.settings-row select {max-width:100%;}
+#cookieArt {display:none;width:auto;height:100%;max-height:285px;max-width:94%;overflow:visible;pointer-events:none;}
+body[data-style="cookie"] #clickBtn .big67 {display:none;}
+body[data-style="cookie"] #cookieArt {display:block;}
+@media(max-width:600px){#cookieArt{max-height:240px;}}
+@media(min-width:1100px) and (min-height:540px) and (max-height:650px){#cookieArt{max-height:142px;}.stage-help{font-size:10px;}}
 </style>
 </head>
 <body>
@@ -846,23 +862,26 @@ body[data-quality="low"] .float,body[data-motion="off"] .float {display:none;}
 <dialog id="labDialog" aria-labelledby="labTitle">
  <div class="settings-head"><h2 class="lab-heading" id="labTitle">Research Laboratory</h2><button class="ach-close" id="labClose" aria-label="Close laboratory">×</button></div>
  <div class="lab-wallet" id="labWallet"></div>
- <p class="lab-muted">Earn RP from stages, achievements, chapter completions and generators.</p>
+ <p class="lab-muted">Research Points (RP) pay for technologies. Earn them from stages (+5), achievements (+2), chapter completions (+50), research milestones and generators.</p>
+ <details class="help-details"><summary>How research works</summary><p>Research costs RP and <span data-theme-text="67s">67s</span>. Pay both costs to start one project at a time. Completed levels stay permanently; higher levels require later stages. Connected cards require at least level 1 of the preceding technology.</p><p>Each card shows its next effect, price and research time. Clicking and Automation improve their respective income, Economy improves overall production or prices, Research speeds up projects, and Abilities unlock temporary powers.</p><p>Abilities appear below the main target when researched. Active means the effect is running; cooldown is the wait before you can use it again, measured from activation. Time Warp gives an instant amount based on your current passive income. Scroll the ability research row sideways to see all available branches.</p></details>
  <div id="researchActive" class="lab-card"><strong id="researchName"></strong><progress id="researchBar" max="1" value="0"></progress><p id="researchTime"></p></div>
  <div class="chapter-tabs"><button class="chapter-tab active" id="labTechTab">Research</button><button class="chapter-tab" id="labGenTab">Generators</button></div>
  <section id="labTechContent"><div id="labResearch"></div></section>
- <section id="labGenContent" hidden><p class="lab-muted">Generators earn RP while the game is running. Each has 10 levels.</p><div id="labGenerators"></div></section>
+ <section id="labGenContent" hidden><p class="lab-muted">Buy generators with <span data-theme-text="67s">67s</span> to earn RP automatically while the game runs. Every level adds the shown RP/sec, and each generator has a maximum of 10 levels.</p><div id="labGenerators"></div></section>
 </dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <div class="settings-head"><h2 id="settingsTitle">Settings &amp; Stats</h2><button class="ach-close" id="settingsClose" aria-label="Close settings">×</button></div>
   <div class="chapter-tabs"><button class="chapter-tab active" id="settingsTab">Settings</button><button class="chapter-tab" id="statsTab">Stats</button></div>
   <section id="settingsContent">
-    <label class="settings-row">Graphics quality<select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
-    <label class="settings-row">Animations<input type="checkbox" id="motion"></label>
-    <label class="settings-row">Achievement notifications<input type="checkbox" id="notifications"></label>
+    <label class="settings-row"><span class="settings-copy">Game style<small>Changes the target and names only. Both styles share the same progress.</small></span><select id="gameStyle"><option value="67">67 (Original)</option><option value="cookie">Cookie</option></select></label>
+    <label class="settings-row"><span class="settings-copy">Graphics quality<small>High: full effects. Medium: lighter effects. Low: flat colors, no shadows or animations.</small></span><select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+    <label class="settings-row"><span class="settings-copy">Animations<small>Toggle movement and floating click numbers.</small></span><input type="checkbox" id="motion"></label>
+    <label class="settings-row"><span class="settings-copy">Achievement notifications<small>Show achievement and stage unlock pop-ups.</small></span><input type="checkbox" id="notifications"></label>
+    <details class="help-details"><summary>How to play &amp; saving</summary><p data-theme-text="Click the 67 to earn 67s. Spend them on upgrades to earn more per click or automatically per second. Your lifetime earnings still count toward stages even after spending.">Click the 67 to earn 67s. Spend them on upgrades to earn more per click or automatically per second. Your lifetime earnings still count toward stages even after spending.</p><p>Progress saves automatically in this browser. Closing the game does not earn income; an open, hidden tab earns for up to five minutes. Research timers can advance for up to five minutes between sessions.</p><p>k = thousand, M = million, B = billion. Reset game deletes earnings, upgrades, research and achievements but keeps your settings.</p></details>
     <div class="settings-reset"><button class="reset" id="resetBtn" type="button">Reset game</button></div>
   </section>
   <section id="statsContent" hidden>
-    <div class="settings-row">Total 67 earnings<strong id="statEarned"></strong></div>
+    <div class="settings-row"><span data-theme-text="Total 67 earnings">Total 67 earnings</span><strong id="statEarned"></strong></div>
     <div class="settings-row">Total upgrades purchased<strong id="statUpgrades"></strong></div>
     <div class="settings-row">Total clicks<strong id="statClicks"></strong></div>
     <div class="settings-row">Current balance<strong id="statBalance"></strong></div>
@@ -876,6 +895,7 @@ body[data-quality="low"] .float,body[data-motion="off"] .float {display:none;}
     <div class="settings-row">Generator levels purchased<strong id="statGenerators"></strong></div>
     <div class="settings-row" id="statCreditRow" hidden>Legacy progression credit<strong id="statCredit"></strong></div>
     <h3 class="stat-boost-heading">Permanent research boosts</h3>
+    <p class="game-hint">These are permanent bonuses from completed research only, excluding stage boosts and temporary abilities. Lifetime RP includes spent RP.</p>
     <div class="settings-row">Click power<strong id="statResearchClick"></strong></div>
     <div class="settings-row">Passive production<strong id="statResearchAuto"></strong></div>
     <div class="settings-row">Overall production<strong id="statResearchAll"></strong></div>
@@ -888,21 +908,23 @@ body[data-quality="low"] .float,body[data-motion="off"] .float {display:none;}
 
 <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
 <div class="stats">
-  <div>67s: <span class="score" id="score">0.000</span></div>
+  <div><span data-theme-text="67s">67s</span>: <span class="score" id="score">0.000</span></div>
   <div class="per-click">+<span id="perClick">1</span> per click</div>
   <div class="per-sec">+<span id="perSec">0</span> per second</div>
-  <div id="rpLine" class="lab-wallet" hidden></div>
+  <div id="rpLine" class="lab-wallet" title="Research Points and automatic RP earned per second" hidden></div>
+  <p id="labUnlockHint" class="game-hint">Research Laboratory unlocks at Stage 5.</p>
   <div class="stage-card" aria-live="polite">
     <div class="stage-heading"><span id="stageName">Stage 1 · The Beginning</span><span id="stageNumber">1 / 10</span></div>
     <div class="stage-track"><div id="stageFill"></div></div>
     <div class="stage-meta"><span id="stageProgress">0.000 / 200.000 lifetime 67s</span><span id="stageBonus">+0% boost</span></div>
+    <p class="game-hint stage-help">Lifetime earnings unlock stages, even after spending. Each new stage adds +5% production.</p>
   </div>
 </div>
 
-<div id="mainPlay"><button id="clickBtn" aria-label="Earn 67s"><span class="big67">67</span></button><div id="abilityBar" aria-label="Active abilities" hidden></div></div>
+<div id="mainPlay"><button id="clickBtn" aria-label="Earn 67s"><span class="big67">67</span><svg id="cookieArt" viewBox="0 0 280 280" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cookieDough" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe1a1"/><stop offset=".65" stop-color="#cf873e"/><stop offset="1" stop-color="#9c5127"/></radialGradient><radialGradient id="cookieChip" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#79422b"/><stop offset="1" stop-color="#321a15"/></radialGradient></defs><circle cx="140" cy="140" r="130" fill="#77401f"/><circle cx="140" cy="136" r="126" fill="url(#cookieDough)" stroke="#e5a25b" stroke-width="4"/><circle cx="140" cy="136" r="116" fill="none" stroke="#a45c31" stroke-opacity=".35" stroke-width="3"/><g fill="url(#cookieChip)" stroke="#65341e" stroke-width="1.5"><path d="M74 48q18-12 29 5t-7 27q-22 6-27-12t5-20Z"/><path d="M156 36q16-7 25 8t-3 26q-22 4-28-11t6-23Z"/><path d="M218 80q21-8 28 13t-10 28q-19 5-24-12t6-29Z"/><path d="M124 100q20-7 29 12t-9 27q-20 5-27-12t7-27Z"/><path d="M47 117q17-10 28 7t-6 27q-20 8-29-8t7-26Z"/><path d="M83 181q22-13 33 7t-8 29q-21 5-29-11t4-25Z"/><path d="M171 158q21-6 30 14t-12 27q-22 4-26-15t8-26Z"/><path d="M213 202q17-7 23 8t-10 24q-16 2-22-12t9-20Z"/><path d="M136 231q14-10 23 5t-3 23q-18 4-24-9t4-19Z"/></g><g fill="#a66132" opacity=".55"><circle cx="112" cy="61" r="4"/><circle cx="196" cy="64" r="5"/><circle cx="96" cy="145" r="4"/><circle cx="149" cy="83" r="3"/><circle cx="183" cy="124" r="5"/><circle cx="232" cy="151" r="4"/><circle cx="55" cy="174" r="4"/><circle cx="137" cy="180" r="3"/><circle cx="170" cy="217" r="4"/><circle cx="70" cy="220" r="3"/></g></svg></button><div id="abilityBar" aria-label="Active abilities" hidden></div></div>
 
 <div class="shop">
-  <h2>Upgrades <span id="upgradeBoost">(+0% boost)</span></h2>
+  <h2>Upgrades <span id="upgradeBoost">(+0% boost)</span><span class="shop-help" style="display:block">Each purchase adds the listed income. Dimmed upgrades cost more than your balance or are maxed.</span></h2>
   <div id="upgradeList"></div>
 </div>
 
@@ -912,7 +934,7 @@ body[data-quality="low"] .float,body[data-motion="off"] .float {display:none;}
 
 <div id="modalBackdrop" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalText">
-    <p id="modalText">Reset all progress? This cannot be undone.</p>
+    <p id="modalText">Reset all progress, including research and achievements? Your settings will stay. This cannot be undone.</p>
     <div class="actions">
       <button class="cancel" id="modalCancel">Cancel</button>
       <button class="confirm" id="modalConfirm">Reset</button>
@@ -936,6 +958,7 @@ body[data-quality="low"] .float,body[data-motion="off"] .float {display:none;}
     Unlocked <span class="count" id="achUnlockedCount">0</span> / <span id="achTotalCount">0</span>
   </div>
   <div class="ach-progress"><div class="fill" id="achProgressFill"></div></div>
+  <p class="game-hint ach-help">Complete milestones to unlock achievements. Use the arrows to browse related goals. Later chapters unlock as you progress.</p>
   <div id="achList"></div>
 </aside>
 
@@ -1048,7 +1071,7 @@ function researchUnlock(t,level=techLevel(t)+1){
  const b=lower>=29?FINAL_GOAL:STAGES[lower+1].need;
  return Math.round(a+(b-a)*frac);
 }
-function researchUnlockText(t,level){const need=researchUnlock(t,level);const i=STAGES.findIndex(s=>s.need===need);return i>=0?`Ch. ${chapterForStage(i)}, Stage ${i%10+1}`:need===FINAL_GOAL?'Complete Chapter 3':`${fmt(need,true)} lifetime 67s`;}
+function researchUnlockText(t,level){const need=researchUnlock(t,level);const i=STAGES.findIndex(s=>s.need===need);return i>=0?`Ch. ${chapterForStage(i)}, Stage ${i%10+1}`:need===FINAL_GOAL?'Complete Chapter 3':`${fmt(need,true)} lifetime ${currencyPlural()}`;}
 function techAvailable(t){return progressEarned()>=researchUnlock(t)&&(!t.req||state.lab.done[t.req]);}
 function startResearch(id){
  tick();const t=TECH.find(t=>t.id===id);
@@ -1095,12 +1118,14 @@ function setupLabUI(){
  for(const a of ABILITIES){const btn=document.createElement('button');btn.className='ability-btn';btn.innerHTML=`<strong>${a.name}</strong><span></span>`;btn.onclick=()=>activateAbility(a.id);$('abilityBar').append(btn);abilityRefs.push({a,btn,label:btn.querySelector('span')});}
 }
 function setLabPage(gens){$('labGenContent').hidden=!gens;$('labTechContent').hidden=gens;$('labGenTab').classList.toggle('active',gens);$('labTechTab').classList.toggle('active',!gens);refreshLabUI();}
+function currencyPlural(){return preferences.style==='cookie'?'cookies':'67s';}
+function themeText(text){return preferences.style==='cookie'?text.replace(/\b67s\b/g,'cookies').replace(/\bthe 67\b/g,'the cookie').replace(/\b67\b/g,'Cookie'):text;}
 function setText(el,value){if(el.textContent!==value)el.textContent=value;}
 function refreshLabUI(){
- const unlocked=labUnlocked(),l=state.lab,now=Date.now();$('labBtn').hidden=!unlocked;$('rpLine').hidden=!unlocked;
+ const unlocked=labUnlocked(),l=state.lab,now=Date.now();$('labBtn').hidden=!unlocked;$('rpLine').hidden=!unlocked;$('labUnlockHint').hidden=unlocked;
  setText($('rpLine'),`${fmt(l.rp,true)} RP · +${fmt(rpRate(),true)}/sec`);
  let count=0;
- for(const {a,btn,label} of abilityRefs){const level=abilityLevel(a.id),v=l.abilities[a.id];btn.hidden=!level;if(!level)continue;count++;const active=v?.until>now,wait=(v?.ready||0)-now;const reason=a.id==='warp'&&state.autoPerSec<=0?'Need passive income':'';btn.disabled=wait>0||!!reason;btn.dataset.active=String(!!active);const status=active?'Active '+durationText((v.until-now)/1000):wait>0?durationText(wait/1000):reason||'Ready';setText(label,`${abilityEffect(a,level,active?v.value:abilityValue(a,level))} · ${status}`);btn.title=`${abilityEffect(a,level)} · ${a.duration?a.duration+'s · ':''}${durationText(a.cooldown*(1-researchSum('cooldown')))} cooldown`;btn.setAttribute('aria-label',a.name+' '+status+' '+btn.title);}
+ for(const {a,btn,label} of abilityRefs){const level=abilityLevel(a.id),v=l.abilities[a.id];btn.hidden=!level;if(!level)continue;count++;const active=v?.until>now,wait=(v?.ready||0)-now;const reason=a.id==='warp'&&state.autoPerSec<=0?'Need passive income':'';btn.disabled=wait>0||!!reason;btn.dataset.active=String(!!active);const status=active?'Active '+durationText((v.until-now)/1000):wait>0?'Cooldown '+durationText(wait/1000):reason||'Ready';setText(label,`${abilityEffect(a,level,active?v.value:abilityValue(a,level))} · ${status}`);btn.title=`${abilityEffect(a,level)} · ${a.duration?a.duration+'s · ':''}${durationText(a.cooldown*(1-researchSum('cooldown')))} cooldown`;btn.setAttribute('aria-label',a.name+' '+status+' '+btn.title);}
  $('abilityBar').hidden=!count;
  if(!$('labDialog').open)return;
  setText($('labWallet'),`${fullNumber(l.rp,3)} Research Points · +${fullNumber(rpRate(),3)}/sec`);
@@ -1111,7 +1136,7 @@ function refreshLabUI(){
   node.hidden=chapterForStage(t.stage)>unlockedChapter();
   const level=techLevel(t),next=Math.min(5,level+1),d=researchPrice(t,next),active=l.project?.id===t.id;
   const need=researchUnlock(t,next),stageLocked=progressEarned()<need,reqLocked=!!(t.req&&!l.done[t.req]);
-  const needs=[reqLocked?`Requires ${TECH.find(x=>x.id===t.req).name} Lv.1`:null,stageLocked?researchUnlockText(t,next):null].filter(Boolean);
+  const needs=[reqLocked?`Requires ${TECH.find(x=>x.id===t.req).name} Lv.1`:null,stageLocked?'Unlock at '+researchUnlockText(t,next):null].filter(Boolean);
   prereq.hidden=level===5||active||!needs.length;setText(prereq,needs.join(' · '));
   setText(levelEl,`Lv. ${level} / 5`);pips.forEach((pip,i)=>pip.classList.toggle('filled',i<level));
   const a=ABILITIES.find(a=>a.id===t.kind),current=card.querySelector('.tree-current'),effectLabel=card.querySelector('.tree-effect-label'),timing=card.querySelector('.tree-timing');current.hidden=true;
@@ -1123,18 +1148,18 @@ function refreshLabUI(){
    setText(effect,level===5?(now||after):now&&now!==after?`${now} → ${after}`:after);
    setText(effectLabel,({tap:'Click power',over:'Passive income',market:'Upgrade discount',warp:'Instant passive income',hyper:'All production'})[a.id]);
    setText(timing,`${a.duration?durationText(a.duration)+' · ':''}Cooldown: ${durationText(a.cooldown*(1-researchSum('cooldown')))}`);
-  }else setText(effect,(level===5?'Max: ':level?'Next: ':'')+researchEffect(t,next));
-  setText(cost,level===5?'Max level':`${fullNumber(d.rp)} RP · ${fmt(d.cost,true)} 67s · ${durationText(d.seconds/researchSpeed())}`);
+  }else {current.hidden=!level||level===5;if(!current.hidden)setText(current,'Current: '+researchEffect(t,level));setText(effect,(level===5?'Max: ':level?'Next: ':'')+researchEffect(t,next));}
+  setText(cost,level===5?'Max level':`${fullNumber(d.rp)} RP · ${fmt(d.cost,true)} ${currencyPlural()} · ${durationText(d.seconds/researchSpeed())}`);
   let label=level?'Upgrade':'Research',enabled=true,status='ready';
   if(level===5){label='MAX';enabled=false;status='max';}
   else if(active){label='Researching Lv.'+next;enabled=false;status='researching';}
   else if(stageLocked){label='Locked';enabled=false;status='locked';}
   else if(reqLocked){label='Locked';enabled=false;status='locked';}
-  else if(l.project){label='Researching';enabled=false;}
-  else if(l.rp+1e-9<d.rp||state.score<d.cost){label='Not enough resources';enabled=false;}
+  else if(l.project){label='Another project active';enabled=false;}
+  else if(l.rp+1e-9<d.rp||state.score<d.cost){label=l.rp+1e-9<d.rp&&state.score<d.cost?'Need RP and '+currencyPlural():l.rp+1e-9<d.rp?'Need more RP':'Need more '+currencyPlural();enabled=false;}
   card.dataset.state=status;btn.disabled=!enabled;setText(btn,label);
  }
- for(const {g,card,btn,label} of generatorRefs){card.hidden=Math.floor(g.stage/10)+1>unlockedChapter();const level=l.generators[g.id]||0,cost=generatorCost(g);setText(label,`Lv.${level} / 10 · +${(level*g.rate).toFixed(1)} RP/sec`);btn.disabled=stageIndex()<g.stage||level>=10||state.score<cost;setText(btn,level>=10?'MAX':stageIndex()<g.stage?`Unlock at Stage ${g.stage%10+1}`:`Buy · ${fullNumber(cost)} 67s`);}
+ for(const {g,card,btn,label} of generatorRefs){card.hidden=Math.floor(g.stage/10)+1>unlockedChapter();const level=l.generators[g.id]||0,cost=generatorCost(g);setText(label,`Lv.${level} / 10 · +${(level*g.rate).toFixed(1)} RP/sec`);btn.disabled=stageIndex()<g.stage||level>=10||state.score<cost;setText(btn,level>=10?'MAX':stageIndex()<g.stage?`Unlock at Stage ${g.stage%10+1}`:`Buy · ${fullNumber(cost)} ${currencyPlural()}`);}
 }
 
 const state = {
@@ -1297,7 +1322,8 @@ function showStageToast(index) {
   const toast = $('stageToast');
   if (!toast || !stage) return;
   const chapter = chapterForStage(index);
-  toast.innerHTML = `<strong>✨ Chapter ${chapter} · Stage ${index % 10 + 1} unlocked: ${stage.name}</strong><span>A new stage and a permanent +5% production boost!</span>`;
+  toast.innerHTML = `<strong>✨ Chapter ${chapter} · Stage ${index % 10 + 1} unlocked: ${themeText(stage.name)}</strong><span>A new stage and a permanent +5% production boost!</span>`;
+  toast.dataset.stageIndex=String(index);
   toast.classList.add('show');
   if (stageToastTimer) clearTimeout(stageToastTimer);
   stageToastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
@@ -1374,7 +1400,7 @@ function render() {
     const costLabel = maxed ? 'MAX' : fmt(cost);
     div.innerHTML = `
       <div class="info">
-        <div class="name">${u.name} <span style="opacity:.6">${levelLabel}</span></div>
+        <div class="name">${themeText(u.name)} <span style="opacity:.6">${levelLabel}</span></div>
         <div class="desc">${upgradeDescription(u)}</div>
       </div>
       <div class="cost">${costLabel}</div>`;
@@ -1401,7 +1427,7 @@ function renderStage() {
   }
   lastRenderedStage = index;
   const progress = next ? Math.max(0, Math.min(100, ((progressEarned() - current.need) / (next.need - current.need)) * 100)) : 100;
-  $('stageName').textContent = `Stage ${index % 10 + 1} · ${current.name}`;
+  $('stageName').textContent = `Stage ${index % 10 + 1} · ${themeText(current.name)}`;
   $('stageNumber').textContent = `${index % 10 + 1} / 10`;
   $('chapter3Tab').hidden = unlockedChapter() < 2;
   $('chapter3Tab').disabled = unlockedChapter() < 3;
@@ -1409,7 +1435,7 @@ function renderStage() {
   $('chapter2Tab').disabled = !chapter2Unlocked();
   $('chapter2Tab').textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   $('stageFill').style.width = progress + '%';
-  $('stageProgress').textContent = progressEarned() < FINAL_GOAL ? `${fmt(progressEarned(), true)} / ${fmt(next.need, true)} ${state.lab.credit ? 'progress' : 'lifetime'} 67s` : 'CHAPTER 3 COMPLETE';
+  $('stageProgress').textContent = progressEarned() < FINAL_GOAL ? `${fmt(progressEarned(), true)} / ${fmt(next.need, true)} ${state.lab.credit ? 'progress' : 'lifetime'} ${currencyPlural()}` : 'CHAPTER 3 COMPLETE';
   $('stageBonus').textContent = `+${index * 5}% boost`;
 }
 function updateScoreDisplay() { scoreEl.textContent = fmt(state.score, true); renderStage(); }
@@ -1553,7 +1579,8 @@ function processToastQueue() {
   toastActive = true;
   const name = toastQueue.shift();
   const toast = getToast();
-  toast.textContent = '🏆 Achievement unlocked: ' + name;
+  toast.dataset.achievementName=name;
+  toast.textContent = '🏆 Achievement unlocked: ' + themeText(name);
   void toast.offsetWidth;
   toast.classList.add('show');
 
@@ -1700,8 +1727,8 @@ function renderAchievements() {
       <div class="ach-top">
         <div class="icon">${current.icon}</div>
         <div class="info">
-          <div class="name">${current.name}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
-          <div class="desc">${current.desc}</div>
+          <div class="name">${themeText(current.name)}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
+          <div class="desc">${themeText(current.desc)}</div>
         </div>
         ${flipHtml}
       </div>
@@ -1958,12 +1985,17 @@ $('chapter3Tab').addEventListener('click', () => { if (unlockedChapter() < 3) re
 $('chapter2Tab').addEventListener('click', () => { if (!chapter2Unlocked()) return; selectedAchChapter = 2; for (const key of Object.keys(displayIndex)) delete displayIndex[key]; rebuildAchievementGroups(); normalizeDisplayIndexes(); renderAchievements(); });
 
 
-const preferences = {quality:'high', motion:true, notifications:true};
-try { const stored = JSON.parse(safeGetItem('clicker67_settings') || '{}'); if (['high','medium','low'].includes(stored.quality)) preferences.quality=stored.quality; for (const k of ['motion','notifications']) if(typeof stored[k]==='boolean') preferences[k]=stored[k]; } catch(e) {}
+const preferences = {quality:'high', motion:true, notifications:true, style:'67'};
+try { const stored = JSON.parse(safeGetItem('clicker67_settings') || '{}'); if (['67','cookie'].includes(stored.style)) preferences.style=stored.style; if (['high','medium','low'].includes(stored.quality)) preferences.quality=stored.quality; for (const k of ['motion','notifications']) if(typeof stored[k]==='boolean') preferences[k]=stored[k]; } catch(e) {}
 function applyPreferences(){
   document.body.dataset.quality=preferences.quality;
   document.body.dataset.motion=preferences.motion?'on':'off';
   $('quality').value=preferences.quality;
+  document.body.dataset.style=preferences.style;
+  $('gameStyle').value=preferences.style;
+  document.title=preferences.style==='cookie'?'Cookie Clicker':'67 Clicker';
+  clickBtn.setAttribute('aria-label','Earn '+currencyPlural());
+  document.querySelectorAll('[data-theme-text]').forEach(el=>setText(el,themeText(el.dataset.themeText)));
   if(!preferences.motion||preferences.quality==='low')document.querySelectorAll('.float').forEach(el=>el.remove());
   for(const k of ['motion','notifications']) $(k).checked=preferences[k];
 }
@@ -1986,6 +2018,15 @@ function refreshStats(){
   for(const [id,kind,minus] of [['Click','click',false],['Auto','auto',false],['All','all',false],['Discount','discount',true],['Speed','research_speed',false],['Cooldown','cooldown',true]]){const n=researchSum(kind);setText($('statResearch'+id),pct(kind==='discount'?Math.min(.8,n):n,minus));}
 }
 for(const k of ['quality','motion','notifications']) $(k).addEventListener('change',()=>{preferences[k]=k==='quality'?$(k).value:$(k).checked; if(!preferences.notifications){clearToastQueue();$('stageToast').classList.remove('show');} applyPreferences();safeSetItem('clicker67_settings',JSON.stringify(preferences));});
+$('gameStyle').addEventListener('change',()=>{
+  preferences.style=$('gameStyle').value;
+  applyPreferences();
+  safeSetItem('clicker67_settings',JSON.stringify(preferences));
+  render();renderAchievements();refreshAchievementProgress();refreshStats();
+  if(toastEl?.dataset.achievementName)toastEl.textContent='🏆 Achievement unlocked: '+themeText(toastEl.dataset.achievementName);
+  const stageToast=$('stageToast');
+  if(stageToast.dataset.stageIndex!==undefined){const i=Number(stageToast.dataset.stageIndex);const strong=stageToast.querySelector('strong');if(strong&&STAGES[i])strong.textContent=`✨ Chapter ${chapterForStage(i)} · Stage ${i%10+1} unlocked: ${themeText(STAGES[i].name)}`;}
+});
 function settingsPage(stats){$('settingsContent').hidden=stats;$('statsContent').hidden=!stats;$('settingsTab').classList.toggle('active',!stats);$('statsTab').classList.toggle('active',stats);refreshStats();}
 $('settingsTab').onclick=()=>settingsPage(false);
 $('statsTab').onclick=()=>settingsPage(true);
