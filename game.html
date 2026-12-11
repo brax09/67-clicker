@@ -708,8 +708,6 @@
 .lab-section-title {font-size:15px;margin:14px 0 8px;color:#7dd3fc;}
 #researchActive {margin:12px 0;}
 #researchActive progress {width:100%;accent-color:#38bdf8;height:12px;}
-#labFilter {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
-#labFilter button {flex:1 1 auto;}
 #mainPlay {min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
 #abilityBar {width:min(100%,560px);padding:0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
 .ability-btn {min-width:0;min-height:54px;padding:6px 3px;border:1px solid #7dd3fc66;border-radius:9px;background:#173953;color:#eaf7ff;cursor:pointer;overflow-wrap:anywhere;font-size:11px;line-height:1.25;}
@@ -736,18 +734,59 @@
  #abilityBar {margin:0 0 12px;}
 }
 @media (max-width:360px) {#abilityBar {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* v7: research branches, larger target and stage-matched ability controls. */
+#upgradeBoost {font-size:12px;font-weight:600;color:#f9d423;opacity:.95;}
+#modalBackdrop {z-index:2500;}
+#settingsContent #resetBtn {color:#ffb5b5;border-color:#ef777788;padding:8px 12px;}
+#labDialog {width:min(1120px,96vw);}
+#labResearch {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;margin-top:12px;}
+.tree-branch {min-width:0;--branch:#7dd3fc;}
+.tree-branch[data-branch="Clicking"] {--branch:#f9d423;}
+.tree-branch[data-branch="Economy"] {--branch:#86efac;}
+.tree-branch[data-branch="Abilities"] {--branch:#c4b5fd;}
+.tree-branch h3.tree-heading {border:1px solid var(--branch);border-radius:8px;color:var(--branch);text-align:center;padding:9px 3px;font-size:14px;background:#ffffff08;}
+.tree-list {list-style:none;padding:0;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:0;}
+.tree-node {position:relative;min-width:0;padding-top:19px;}
+.tree-node::before {content:"";position:absolute;left:50%;top:0;height:19px;border-left:2px solid var(--branch);opacity:.65;}
+.tree-node .lab-card {border-color:var(--branch);border-color:color-mix(in srgb,var(--branch) 38%,transparent);padding:10px;}
+.tree-node .lab-card[data-state="locked"] {border-style:dashed;opacity:.72;}
+.tree-node .lab-card[data-state="max"] {border-color:var(--branch);}
+.tree-node .lab-card[data-state="researching"] {outline:1px solid var(--branch);}
+.tree-node .lab-action {font-size:12px;}
+.tree-node .tree-level {font-size:11px;color:var(--branch);font-weight:700;}
+.level-pips {display:flex;gap:4px;}
+.level-pips i {flex:1;height:5px;border-radius:3px;background:#ffffff18;}
+.level-pips i.filled {background:var(--branch);}
+.tree-node .tree-prereq {font-size:10px;opacity:.75;}
+.tree-group + .tree-group {margin-top:14px;border-top:1px solid #ffffff20;padding-top:7px;}
+.tree-group-title {font-size:11px;text-align:center;color:var(--branch);margin:7px 0 0;}
+.ability-btn,#abilityBar .ability-btn[data-active="true"] {background:transparent;color:#fff;border-color:#ffffff66;}
+.ability-btn span {color:inherit;opacity:.85;}
+#abilityBar .ability-btn[data-active="true"] {border-color:#f9d423;box-shadow:inset 0 0 0 1px #f9d423;}
+#mainPlay #clickBtn {--big-size:clamp(138px,45vw,300px);width:min(100%,480px);height:max(clamp(220px,37.5vh,330px),calc(var(--big-size) + 16px));}
+#mainPlay #clickBtn .big67 {font-size:var(--big-size);}
+@media(max-width:600px){#mainPlay #clickBtn {--big-size:clamp(138px,45vw,300px);}}
+@media(min-width:1100px) and (min-height:540px){
+ #mainPlay #clickBtn {height:clamp(140px,34.5vh,330px);min-height:0;}
+ #mainPlay #clickBtn .big67 {font-size:clamp(120px,30vh,285px);}
+ .buttons-row {display:none;}
+}
+@media(min-width:1100px) and (min-height:540px) and (max-height:650px){#mainPlay #clickBtn {height:150px;}#mainPlay #clickBtn .big67 {font-size:142.5px;}}
+@media(max-width:850px){#labResearch {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){#labResearch {grid-template-columns:minmax(0,1fr);gap:20px;} .tree-node .lab-card {padding:12px;}}
 </style>
 </head>
 <body>
 <button id="settingsBtn" aria-label="Open settings" title="Settings">⚙</button>
-<button id="labBtn" aria-label="Open Research Laboratory" title="Research Laboratory" hidden>⚗</button>
+<button id="labBtn" aria-label="Open Research Laboratory" title="Research Laboratory" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7L4.6 19a1.4 1.4 0 0 0 1.2 2h12.4a1.4 1.4 0 0 0 1.2-2L14 10V3M8 15h8"/><circle cx="10" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17" r=".6" fill="currentColor"/></svg></button>
 <dialog id="labDialog" aria-labelledby="labTitle">
  <div class="settings-head"><h2 class="lab-heading" id="labTitle">Research Laboratory</h2><button class="ach-close" id="labClose" aria-label="Close laboratory">×</button></div>
  <div class="lab-wallet" id="labWallet"></div>
- <p class="lab-muted">Earn RP from stages, achievements, chapter completions and generators. Research continues when the game is closed. One project at a time.</p>
+ <p class="lab-muted">Earn RP from stages, achievements, chapter completions and generators.</p>
  <div id="researchActive" class="lab-card"><strong id="researchName"></strong><progress id="researchBar" max="1" value="0"></progress><p id="researchTime"></p></div>
  <div class="chapter-tabs"><button class="chapter-tab active" id="labTechTab">Research</button><button class="chapter-tab" id="labGenTab">Generators</button></div>
- <section id="labTechContent"><div id="labFilter"></div><div id="labResearch"></div></section>
+ <section id="labTechContent"><div id="labResearch"></div></section>
  <section id="labGenContent" hidden><p class="lab-muted">Generators earn RP while the game is running. Each has 10 levels.</p><div id="labGenerators"></div></section>
  <p id="labMessage" class="lab-muted" role="status"></p>
 </dialog>
@@ -759,6 +798,7 @@
     <label class="settings-row">Animations<input type="checkbox" id="motion"></label>
     <label class="settings-row">Floating click numbers<input type="checkbox" id="floats"></label>
     <label class="settings-row">Achievement notifications<input type="checkbox" id="notifications"></label>
+    <div class="settings-row"><span>Game progress</span><button class="reset" id="resetBtn" type="button">Reset game</button></div>
   </section>
   <section id="statsContent" hidden>
     <div class="settings-row">Total 67 earnings<strong id="statEarned"></strong></div>
@@ -769,7 +809,8 @@
     <div class="settings-row">Stage production boost<strong id="statBoost"></strong></div>
     <div class="settings-row">Research Points<strong id="statRP"></strong></div>
     <div class="settings-row">Lifetime Research Points<strong id="statRPEarned"></strong></div>
-    <div class="settings-row">Technologies completed<strong id="statResearch"></strong></div>
+    <div class="settings-row">Technologies discovered<strong id="statResearch"></strong></div>
+    <div class="settings-row">Research levels completed<strong id="statResearchLevels"></strong></div>
     <div class="settings-row">Ability activations<strong id="statAbilities"></strong></div>
     <div class="settings-row">Generator levels purchased<strong id="statGenerators"></strong></div>
     <div class="settings-row" id="statCreditRow" hidden>Legacy progression credit<strong id="statCredit"></strong></div>
@@ -793,13 +834,12 @@
 <div id="mainPlay"><button id="clickBtn" aria-label="Earn 67s"><span class="big67">67</span></button><div id="abilityBar" aria-label="Active abilities" hidden></div></div>
 
 <div class="shop">
-  <h2>Upgrades</h2>
+  <h2>Upgrades <span id="upgradeBoost">(+0% boost)</span></h2>
   <div id="upgradeList"></div>
 </div>
 
 <div class="buttons-row">
   <button class="ach-btn" id="achBtn">Achievements <span class="badge-count" id="achBadge">0</span></button>
-  <button class="reset" id="resetBtn">Reset game</button>
 </div>
 
 <div id="modalBackdrop" aria-hidden="true">
@@ -852,12 +892,12 @@ function loadLab(raw) {
  const l=freshLab(nonnegative(raw.credit));
  l.rp=nonnegative(raw.rp); l.rpEarned=Math.max(l.rp,nonnegative(raw.rpEarned)); l.uses=Math.floor(nonnegative(raw.uses));
  l.clock=Math.min(Date.now(),nonnegative(raw.clock,Date.now()));
- for(const t of TECH) if(raw.done?.[t.id]===true) l.done[t.id]=true;
+ for(const t of TECH) {const v=raw.done?.[t.id], level=v===true?1:Math.min(5,Math.floor(nonnegative(v)));if(level>0)l.done[t.id]=level;}
  if(raw.claimed && typeof raw.claimed==='object') for(const [k,v] of Object.entries(raw.claimed)) if(v===true && /^(stage|chapter|ach|research):[\w-]+$/.test(k)) l.claimed[k]=true;
  for(const g of GENERATORS) l.generators[g.id]=Math.min(10,Math.floor(nonnegative(raw.generators?.[g.id])));
  for(const a of ABILITIES) { const x=raw.abilities?.[a.id]; if(x) l.abilities[a.id]={until:nonnegative(x.until),ready:nonnegative(x.ready),value:nonnegative(x.value)}; }
  const t=TECH.find(t=>t.id===raw.project?.id);
- if(t&&!l.done[t.id]) l.project={id:t.id,remaining:Math.min(t.seconds,nonnegative(raw.project.remaining,t.seconds))};
+ if(t&&(l.done[t.id]||0)<5){const level=(l.done[t.id]||0)+1, d=researchPrice(t,level);l.project={id:t.id,level,remaining:Math.min(d.seconds,nonnegative(raw.project.remaining,d.seconds))};}
  return l;
 }
 function fullNumber(n,places=0){return n.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places});}
@@ -875,7 +915,12 @@ function grantProgressRP(){
  const n=Object.keys(state.lab.done).length;
  for(let i=5;i<=n;i+=5) claimRP('research:'+i,Math.min(20,i));
 }
-function researchSum(kind){return TECH.reduce((n,t)=>n+(t.kind===kind&&state.lab.done[t.id]?t.value:0),0);}
+function techLevel(t){const v=state.lab.done[t.id];return v===true?1:Math.min(5,Math.floor(nonnegative(v)));}
+function researchPrice(t,level=techLevel(t)+1){return {rp:Math.ceil(t.rp*1.6**(level-1)),cost:Math.ceil(t.cost*1.6**(level-1)),seconds:Math.ceil(t.seconds*1.25**(level-1))};}
+function researchLevels(){return TECH.reduce((n,t)=>n+techLevel(t),0);}
+function researchSum(kind){return TECH.reduce((n,t)=>{const level=techLevel(t);return n+(t.kind===kind&&level?t.value*(1+.25*(level-1)):0);},0);}
+function abilityExtra(id){return TECH.reduce((n,t)=>n+(t.kind===id?Math.max(0,techLevel(t)-1):0),0);}
+function abilityValue(a,level,extra=abilityExtra(a.id)){const base=a.values[level-1];return a.id==='market'?Math.min(.65,base+.01*extra):Number((base*(1+.05*extra)).toFixed(3));}
 function abilityLevel(id){return TECH.reduce((n,t)=>t.kind===id&&state.lab.done[t.id]?Math.max(n,t.value):n,0);}
 function activeValue(id,at=Date.now(),fallback=1){const a=state.lab.abilities[id];return a&&a.until>at&&abilityLevel(id)>0?a.value:fallback;}
 function productionFactors(at=Date.now()){
@@ -884,17 +929,17 @@ function productionFactors(at=Date.now()){
 }
 function priceFactor(at=Date.now()){return (1-Math.min(.8,researchSum('discount')))*(1-activeValue('market',at,0));}
 function upgradeBase(u){return Number(u.desc.match(/[\d,]+/)[0].replaceAll(',',''));}
-function upgradeDescription(u){const click=u.desc.includes('per click'),base=upgradeBase(u),mult=productionFactors()[click?'click':'auto'];return '+'+fmt(base*mult,true)+' per '+(click?'click':'second')+(Math.abs(mult-1)>1e-9?' (base '+fullNumber(base)+')':'');}
-function researchEffect(t){
- const pct=Math.round(t.value*100);
+function upgradeDescription(u){const click=u.desc.includes('per click'),base=upgradeBase(u),mult=productionFactors()[click?'click':'auto'];return '+'+fmt(base*mult,true)+' per '+(click?'click':'second');}
+function researchEffect(t,level){
+ const pct=Number((t.value*(1+.25*(level-1))*100).toFixed(2));
  if(t.kind==='click')return `+${pct}% click power`;
  if(t.kind==='auto')return `+${pct}% passive production`;
  if(t.kind==='all')return `+${pct}% all production`;
  if(t.kind==='discount')return `${pct}% lower base upgrade prices`;
  if(t.kind==='cooldown')return `${pct}% shorter future ability cooldowns`;
- const a=ABILITIES.find(a=>a.id===t.kind);return `${t.value===1?'Unlock':'Upgrade'} ${a.name} (Lv.${t.value}): ${abilityEffect(a,t.value)}`;
+ const a=ABILITIES.find(a=>a.id===t.kind);return level===1?`${t.value===1?'Unlock':'Upgrade'} ${a.name} (tier ${t.value})`:`${a.name}: ${a.id==='market'?'+1 percentage point discount':'+5% of tier effect'} per extra level`;
 }
-function abilityEffect(a,level){const v=a.values[level-1];return a.id==='market'?`${Math.round(v*100)}% cheaper upgrades`:a.id==='warp'?`Earn ${v} seconds of passive production instantly`:a.id==='surge'?`${v}× research speed`:a.id==='tap'?`${v}× click power`:a.id==='over'?`${v}× passive income`:`${v}× all production`;}
+function abilityEffect(a,level){const v=abilityValue(a,level);return a.id==='market'?`${Math.round(v*100)}% cheaper upgrades`:a.id==='warp'?`Earn ${v} seconds of passive production instantly`:a.id==='surge'?`${v}× research speed`:a.id==='tap'?`${v}× click power`:a.id==='over'?`${v}× passive income`:`${v}× all production`;}
 function durationText(s){s=Math.max(0,Math.ceil(s));return s<60?`${s}s`:`${Math.floor(s/60)}m ${String(s%60).padStart(2,'0')}s`;}
 function add67(n){if(Number.isFinite(n)&&n>0){state.score=Math.min(Number.MAX_VALUE,state.score+n);state.totalEarned=Math.min(Number.MAX_VALUE,state.totalEarned+n);}}
 // Integrate time using exact effect-expiry and research-completion boundaries.
@@ -912,7 +957,7 @@ function advanceLabClock(now,earn){
    if(boundary<=at) boundary=Math.min(end,at+1);
    const dt=(boundary-at)/1000;
    if(earn){add67(state.autoPerSec*dt);if(labUnlocked()) grantRP(rpRate()*dt);}
-   if(project){project.remaining=Math.max(0,project.remaining-dt*speed);if(project.remaining<=.00001){state.lab.done[project.id]=true;state.lab.project=null;}}
+   if(project){project.remaining=Math.max(0,project.remaining-dt*speed);if(project.remaining<=.00001){state.lab.done[project.id]=project.level||1;state.lab.project=null;}}
    at=boundary;
  }
  state.lab.clock=now; state.lastTick=now;
@@ -920,9 +965,10 @@ function advanceLabClock(now,earn){
 function techAvailable(t){return stageIndex()>=t.stage&&(!t.req||state.lab.done[t.req]);}
 function startResearch(id){
  tick();const t=TECH.find(t=>t.id===id);
- if(!t||!labUnlocked()||!techAvailable(t)||state.lab.done[id]||state.lab.project||state.lab.rp+1e-9<t.rp||state.score<t.cost)return false;
- state.lab.rp=Math.max(0,state.lab.rp-t.rp);state.score-=t.cost;state.lab.project={id,remaining:t.seconds};state.lab.clock=Date.now();
- $('labMessage').textContent='Research started: '+t.name;render();saveNow();return true;
+ if(!t||!labUnlocked()||!techAvailable(t)||techLevel(t)>=5||state.lab.project)return false;
+ const level=techLevel(t)+1,d=researchPrice(t,level);if(state.lab.rp+1e-9<d.rp||state.score<d.cost)return false;
+ state.lab.rp=Math.max(0,state.lab.rp-d.rp);state.score-=d.cost;state.lab.project={id,level,remaining:d.seconds};state.lab.clock=Date.now();
+ $('labMessage').textContent='Research started: '+t.name+' · Lv.'+level;render();saveNow();return true;
 }
 function generatorCost(g){return Math.floor(g.cost*Math.pow(g.mult,state.lab.generators[g.id]||0)*priceFactor());}
 function buyGenerator(id){
@@ -932,16 +978,29 @@ function buyGenerator(id){
 function activateAbility(id){
  tick();const a=ABILITIES.find(a=>a.id===id),level=abilityLevel(id),now=Date.now();
  if(!a||!level||(state.lab.abilities[id]?.ready||0)>now||(id==='surge'&&!state.lab.project)||(id==='warp'&&state.autoPerSec<=0))return false;
- const v=a.values[level-1]; state.lab.abilities[id]={until:now+a.duration*1000,ready:now+a.cooldown*(1-researchSum('cooldown'))*1000,value:v};state.lab.uses++;
+ const v=abilityValue(a,level); state.lab.abilities[id]={until:now+a.duration*1000,ready:now+a.cooldown*(1-researchSum('cooldown'))*1000,value:v};state.lab.uses++;
  if(id==='warp') add67(state.autoPerSec*v);
  render();checkAchievements();saveNow();return true;
 }
-let labFilter='All', techRefs=[], generatorRefs=[], abilityRefs=[], abilityKey='';
+let techRefs=[], generatorRefs=[], abilityRefs=[], branchRefs=[], abilityKey='';
 function setupLabUI(){
  $('labBtn').onclick=()=>{$('labDialog').showModal();refreshLabUI();}; $('labClose').onclick=()=>$('labDialog').close();
  $('labTechTab').onclick=()=>setLabPage(false); $('labGenTab').onclick=()=>setLabPage(true);
- for(const branch of ['All','Clicking','Automation','Economy','Abilities']){const b=document.createElement('button');b.className='chapter-tab';b.textContent=branch;b.onclick=()=>{labFilter=branch;refreshLabUI();};b.dataset.branch=branch;$('labFilter').append(b);}
- for(const t of TECH){const card=document.createElement('article');card.className='lab-card';card.innerHTML=`<h3>${t.name}</h3><p>${researchEffect(t)}</p><p>Chapter ${Math.floor(t.stage/10)+1} · Stage ${t.stage%10+1} · ${durationText(t.seconds)}</p><p>${fullNumber(t.rp)} RP + ${fullNumber(t.cost)} 67s</p><button class="lab-action" type="button"></button>`;const btn=card.querySelector('button');btn.onclick=()=>startResearch(t.id);$('labResearch').append(card);techRefs.push({t,card,btn});}
+ // Each prerequisite chain is drawn as linked nodes in its own branch.
+ const tree=$('labResearch');
+ for(const branch of ['Clicking','Automation','Economy','Abilities']){
+  const lane=document.createElement('section');lane.className='tree-branch';lane.dataset.branch=branch;
+  lane.innerHTML=`<h3 class="tree-heading">${branch}</h3>`;tree.append(lane);
+  const nodes=TECH.filter(t=>t.branch===branch),roots=nodes.filter(t=>!t.req||!nodes.some(p=>p.id===t.req));
+  function makeNode(t,list){
+   const node=document.createElement('li');node.className='tree-node';list.append(node);
+   const card=document.createElement('article');card.className='lab-card';card.innerHTML=`<h3>${t.name}</h3><div class="tree-level"></div><div class="level-pips" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="tree-effect"></p><p class="tree-prereq">${t.req?'Requires '+TECH.find(x=>x.id===t.req).name+' Lv.1 · ':''}Ch. ${Math.floor(t.stage/10)+1}, Stage ${t.stage%10+1}</p><p class="tree-cost"></p><button class="lab-action" type="button"></button>`;
+   node.append(card);const btn=card.querySelector('button');btn.onclick=()=>startResearch(t.id);
+   techRefs.push({t,node,card,btn,levelEl:card.querySelector('.tree-level'),pips:card.querySelectorAll('.level-pips i'),effect:card.querySelector('.tree-effect'),cost:card.querySelector('.tree-cost')});
+   const children=nodes.filter(x=>x.req===t.id);if(children.length){const childList=document.createElement('ul');childList.className='tree-list';node.append(childList);for(const child of children)makeNode(child,childList);}
+  }
+  for(const root of roots){const group=document.createElement('div');group.className='tree-group';lane.append(group);if(roots.length>1){const h=document.createElement('h4');h.className='tree-group-title';h.textContent=ABILITIES.find(a=>a.id===root.kind)?.name|| (root.kind==='cooldown'?'Cooldowns':root.name);group.append(h);}const list=document.createElement('ul');list.className='tree-list';group.append(list);makeNode(root,list);branchRefs.push({root,group});}
+ }
  for(const g of GENERATORS){const card=document.createElement('article');card.className='lab-card';card.innerHTML=`<h3>${g.name}</h3><p>+${g.rate.toFixed(1)} RP/sec per level · Chapter ${Math.floor(g.stage/10)+1}, Stage ${g.stage%10+1}</p><p class="lab-level"></p><button class="lab-action" type="button"></button>`;const btn=card.querySelector('button');btn.onclick=()=>buyGenerator(g.id);$('labGenerators').append(card);generatorRefs.push({g,card,btn,label:card.querySelector('.lab-level')});}
  for(const a of ABILITIES){const btn=document.createElement('button');btn.className='ability-btn';btn.innerHTML=`<strong>${a.icon} ${a.name}</strong><span></span>`;btn.onclick=()=>activateAbility(a.id);$('abilityBar').append(btn);abilityRefs.push({a,btn,label:btn.querySelector('span')});}
 }
@@ -954,10 +1013,24 @@ function refreshLabUI(){
  for(const {a,btn,label} of abilityRefs){const level=abilityLevel(a.id),v=l.abilities[a.id];btn.hidden=!level;if(!level)continue;count++;const active=v?.until>now,wait=(v?.ready||0)-now;const reason=a.id==='surge'&&!l.project?'Start research first':a.id==='warp'&&state.autoPerSec<=0?'Need passive income':'';btn.disabled=wait>0||!!reason;btn.dataset.active=String(!!active);const status=active?'Active '+durationText((v.until-now)/1000):wait>0?durationText(wait/1000):reason||'Ready';setText(label,`Lv.${level} · ${status}`);btn.title=`${abilityEffect(a,level)} · ${a.duration?a.duration+'s · ':''}${durationText(a.cooldown*(1-researchSum('cooldown')))} cooldown`;btn.setAttribute('aria-label',a.name+' '+status+' '+btn.title);}
  $('abilityBar').hidden=!count;
  if(!$('labDialog').open)return;
- setText($('labWallet'),`${fullNumber(l.rp,3)} RP · +${fullNumber(rpRate(),3)} RP/sec · ${Object.keys(l.done).length}/30 researched`);
- const project=l.project,t=project&&TECH.find(t=>t.id===project.id);setText($('researchName'),t?t.name:'No active research');$('researchBar').value=t?1-project.remaining/t.seconds:0;setText($('researchTime'),t?`${durationText(project.remaining)} of research work left${activeValue('surge',now)>1?' · accelerated':''}`:'Select a technology below to begin.');
- for(const btn of $('labFilter').children)btn.classList.toggle('active',btn.dataset.branch===labFilter);
- for(const {t,card,btn} of techRefs){card.hidden=(labFilter!=='All'&&t.branch!==labFilter)||Math.floor(t.stage/10)+1>unlockedChapter();let label='Research';if(l.done[t.id])label='Completed';else if(l.project?.id===t.id)label='Researching';else if(stageIndex()<t.stage)label=`Unlock at Stage ${t.stage%10+1}`;else if(t.req&&!l.done[t.req])label='Requires '+TECH.find(x=>x.id===t.req).name;else if(l.project)label='Research in progress';else if(l.rp+1e-9<t.rp||state.score<t.cost)label='Not enough resources';btn.disabled=label!=='Research';setText(btn,label);}
+ setText($('labWallet'),`${fullNumber(l.rp,3)} RP · +${fullNumber(rpRate(),3)} RP/sec`);
+ const project=l.project,t=project&&TECH.find(t=>t.id===project.id);setText($('researchName'),t?t.name+' · Lv.'+project.level:'No active research');$('researchBar').value=t?Math.max(0,Math.min(1,1-project.remaining/researchPrice(t,project.level).seconds)):0;setText($('researchTime'),t?`${durationText(project.remaining)} of research work left${activeValue('surge',now)>1?' · accelerated':''}`:'Select a technology below to begin.');
+ for(const {root,group} of branchRefs)group.hidden=Math.floor(root.stage/10)+1>unlockedChapter();
+ for(const {t,node,card,btn,levelEl,pips,effect,cost} of techRefs){
+  node.hidden=Math.floor(t.stage/10)+1>unlockedChapter();
+  const level=techLevel(t),next=Math.min(5,level+1),d=researchPrice(t,next),active=l.project?.id===t.id;
+  setText(levelEl,`Lv. ${level} / 5`);pips.forEach((pip,i)=>pip.classList.toggle('filled',i<level));
+  setText(effect,(level===5?'Max effect: ':level?'Next level: ':'')+researchEffect(t,next));
+  setText(cost,level===5?'Fully researched':`${fullNumber(d.rp)} RP + ${fullNumber(d.cost)} 67s · ${durationText(d.seconds)}`);
+  let label=`Research Lv.${next}`,enabled=true,status='ready';
+  if(level===5){label='MAX';enabled=false;status='max';}
+  else if(active){label='Researching Lv.'+next;enabled=false;status='researching';}
+  else if(stageIndex()<t.stage){label=`Unlock at Stage ${t.stage%10+1}`;enabled=false;status='locked';}
+  else if(t.req&&!l.done[t.req]){label='Requires prerequisite Lv.1';enabled=false;status='locked';}
+  else if(l.project){label='Research in progress';enabled=false;}
+  else if(l.rp+1e-9<d.rp||state.score<d.cost){label='Not enough resources';enabled=false;}
+  card.dataset.state=status;btn.disabled=!enabled;setText(btn,label);
+ }
  for(const {g,card,btn,label} of generatorRefs){card.hidden=Math.floor(g.stage/10)+1>unlockedChapter();const level=l.generators[g.id]||0,cost=generatorCost(g);setText(label,`Lv.${level} / 10 · +${(level*g.rate).toFixed(1)} RP/sec`);btn.disabled=stageIndex()<g.stage||level>=10||state.score<cost;setText(btn,level>=10?'MAX':stageIndex()<g.stage?`Unlock at Stage ${g.stage%10+1}`:`Buy · ${fullNumber(cost)} 67s`);}
 }
 
@@ -1179,6 +1252,7 @@ function serializeState() {
 
 function render() {
   recalc();
+  refreshUpgradeBoost();
   scoreEl.textContent = fmt(state.score, true);
   perClickEl.textContent = fmt(state.clickPower);
   perSecEl.textContent = fmt(state.autoPerSec);
@@ -1694,7 +1768,9 @@ function tick() {
   save();
 }
 
+function refreshUpgradeBoost(){const f=productionFactors(),pct=v=>{const n=Number(((v-1)*100).toFixed(2));return (n>=0?'+':'')+n+'%';};setText($('upgradeBoost'),Math.abs(f.click-f.auto)<1e-9?`(${pct(f.click)} boost)`:`(${pct(f.click)} click / ${pct(f.auto)} auto)`);}
 function refreshUpgradeLocks() {
+  refreshUpgradeBoost();
   const rows = listEl.children;
   for (let i = 0; i < rows.length; i++) {
     const u = state.upgrades.find(up => up.id === rows[i].dataset.id);
@@ -1718,6 +1794,7 @@ const modalCancel = $('modalCancel');
 const modalConfirm = $('modalConfirm');
 
 function openResetModal() {
+  $('settingsDialog').close();
   modalBackdrop.classList.add('open');
   modalBackdrop.setAttribute('aria-hidden', 'false');
   modalCancel.focus();
@@ -1725,6 +1802,7 @@ function openResetModal() {
 function closeResetModal() {
   modalBackdrop.classList.remove('open');
   modalBackdrop.setAttribute('aria-hidden', 'true');
+  if(!$('settingsDialog').open)$('settingsDialog').showModal();
   resetBtn.focus();
 }
 
@@ -1753,6 +1831,7 @@ modalConfirm.addEventListener('click', () => {
   state.clickCount = 0;
   state.totalEarned = 0;
   state.lab = freshLab();
+  $('labMessage').textContent='';
   state.hasReset = true;
   state.lastTick = Date.now();
   for (const u of state.upgrades) u.level = 0;
@@ -1795,6 +1874,7 @@ function refreshStats(){
   $('statRP').textContent=fullNumber(state.lab.rp,3);
   $('statRPEarned').textContent=fullNumber(state.lab.rpEarned,3);
   $('statResearch').textContent=Object.keys(state.lab.done).length.toLocaleString('en-US');
+  $('statResearchLevels').textContent=researchLevels().toLocaleString('en-US');
   $('statAbilities').textContent=state.lab.uses.toLocaleString('en-US');
   $('statGenerators').textContent=generatorCount().toLocaleString('en-US');
   $('statCreditRow').hidden=!state.lab.credit;
