@@ -854,21 +854,42 @@ body[data-style="cookie"] #clickBtn .big67 {display:none;}
 body[data-style="cookie"] #cookieArt {display:block;}
 @media(max-width:600px){#cookieArt{max-height:240px;}}
 @media(min-width:1100px) and (min-height:540px) and (max-height:650px){#cookieArt{max-height:142px;}.stage-help{font-size:10px;}}
+/* v11: claimable notification inbox. */
+#inboxBtn {position:fixed;top:10px;left:64px;z-index:100;width:46px;height:46px;display:grid;place-items:center;border:1px solid #ffffff44;border-radius:11px;background:#16213e;color:#f9d423;cursor:pointer;}
+#labBtn {left:118px;}
+#inboxBadge {position:absolute;right:3px;top:3px;width:10px;height:10px;border-radius:50%;background:#ff5252;box-shadow:0 0 0 2px #16213e;pointer-events:none;}
+#inboxDialog {position:fixed;inset:0;margin:auto;width:min(660px,94vw);max-height:85dvh;overflow:auto;padding:clamp(12px,3vw,20px);border:1px solid #ffffff44;border-radius:16px;background:#1f2544;color:white;}
+#inboxDialog::backdrop {background:#0009;}
+#inboxTitle {font-size:20px;color:#f9d423;}
+#inboxList {display:grid;gap:8px;}
+.inbox-row {display:grid;grid-template-columns:10px minmax(0,1fr) minmax(0,26%);gap:8px;align-items:center;width:100%;text-align:left;font:inherit;font-size:13px;color:#fff;border:1px solid #ffffff25;border-radius:9px;padding:10px 8px;background:#ffffff08;overflow-wrap:anywhere;}
+.inbox-row:not(.claimable) {cursor:default;}
+.inbox-row.claimable {background:#f9d42325;border-color:#f9d42380;cursor:pointer;}
+.inbox-row.claimable:hover {background:#f9d42338;}
+.inbox-dot {width:8px;height:8px;border-radius:50%;background:transparent;}
+.inbox-dot.unread {background:#ff5252;}
+.inbox-message {min-width:0;line-height:1.35;}
+.inbox-reward {min-width:0;text-align:right;color:#f9d423;font-size:11px;line-height:1.35;}
+.inbox-row:not(.claimable) .inbox-reward {color:#c1c8d8;}
+.inbox-reward small {display:block;font-size:10px;opacity:.8;}
+.ach-reward {color:#f9d423;font-size:10px;margin-top:3px;}
+@media(max-width:380px){.inbox-row{gap:5px;padding:9px 6px;grid-template-columns:8px minmax(0,1fr) minmax(0,24%);font-size:12px;}.inbox-reward{font-size:10px;}}
 </style>
 </head>
 <body>
 <button id="settingsBtn" aria-label="Open settings" title="Settings">⚙</button>
+<button id="inboxBtn" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="inboxBadge" hidden></span></button>
 <button id="labBtn" aria-label="Open Research Laboratory" title="Research Laboratory" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7L4.6 19a1.4 1.4 0 0 0 1.2 2h12.4a1.4 1.4 0 0 0 1.2-2L14 10V3M8 15h8"/><circle cx="10" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17" r=".6" fill="currentColor"/></svg></button>
 <dialog id="labDialog" aria-labelledby="labTitle">
  <div class="settings-head"><h2 class="lab-heading" id="labTitle">Research Laboratory</h2><button class="ach-close" id="labClose" aria-label="Close laboratory">×</button></div>
  <div class="lab-wallet" id="labWallet"></div>
- <p class="lab-muted">Research Points (RP) pay for technologies. Earn them from stages (+5), achievements (+2), chapter completions (+50), research milestones and generators.</p>
- <details class="help-details"><summary>How research works</summary><p>Research costs RP and <span data-theme-text="67s">67s</span>. Pay both costs to start one project at a time. Completed levels stay permanently; higher levels require later stages. Connected cards require at least level 1 of the preceding technology.</p><p>Each card shows its next effect, price and research time. Clicking and Automation improve their respective income, Economy improves overall production or prices, Research speeds up projects, and Abilities unlock temporary powers.</p><p>Abilities appear below the main target when researched. Active means the effect is running; cooldown is the wait before you can use it again, measured from activation. Time Warp gives an instant amount based on your current passive income. Scroll the ability research row sideways to see all available branches.</p></details>
+ <details class="help-details"><summary>How research works</summary><p>Earn RP from claimed milestone rewards and generators. Research costs RP and <span data-theme-text="67s">67s</span>; only one project can run at a time. Completed levels are permanent. Later levels need later stages; linked technologies require the previous technology at Lv.1.</p><p>Cards show effects, prices and time. Researched abilities appear below the main target; cooldowns start on activation. Scroll the ability research row sideways.</p></details>
  <div id="researchActive" class="lab-card"><strong id="researchName"></strong><progress id="researchBar" max="1" value="0"></progress><p id="researchTime"></p></div>
  <div class="chapter-tabs"><button class="chapter-tab active" id="labTechTab">Research</button><button class="chapter-tab" id="labGenTab">Generators</button></div>
  <section id="labTechContent"><div id="labResearch"></div></section>
  <section id="labGenContent" hidden><p class="lab-muted">Buy generators with <span data-theme-text="67s">67s</span> to earn RP automatically while the game runs. Every level adds the shown RP/sec, and each generator has a maximum of 10 levels.</p><div id="labGenerators"></div></section>
 </dialog>
+<dialog id="inboxDialog" aria-labelledby="inboxTitle"><div class="settings-head"><h2 id="inboxTitle">Notifications</h2><button class="ach-close" id="inboxClose" aria-label="Close notifications">×</button></div><div id="inboxList" aria-live="polite"></div></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <div class="settings-head"><h2 id="settingsTitle">Settings &amp; Stats</h2><button class="ach-close" id="settingsClose" aria-label="Close settings">×</button></div>
   <div class="chapter-tabs"><button class="chapter-tab active" id="settingsTab">Settings</button><button class="chapter-tab" id="statsTab">Stats</button></div>
@@ -876,8 +897,7 @@ body[data-style="cookie"] #cookieArt {display:block;}
     <label class="settings-row"><span class="settings-copy">Game style<small>Changes the target and names only. Both styles share the same progress.</small></span><select id="gameStyle"><option value="67">67 (Original)</option><option value="cookie">Cookie</option></select></label>
     <label class="settings-row"><span class="settings-copy">Graphics quality<small>High: full effects. Medium: lighter effects. Low: flat colors, no shadows or animations.</small></span><select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
     <label class="settings-row"><span class="settings-copy">Animations<small>Toggle movement and floating click numbers.</small></span><input type="checkbox" id="motion"></label>
-    <label class="settings-row"><span class="settings-copy">Achievement notifications<small>Show achievement and stage unlock pop-ups.</small></span><input type="checkbox" id="notifications"></label>
-    <details class="help-details"><summary>How to play &amp; saving</summary><p data-theme-text="Click the 67 to earn 67s. Spend them on upgrades to earn more per click or automatically per second. Your lifetime earnings still count toward stages even after spending.">Click the 67 to earn 67s. Spend them on upgrades to earn more per click or automatically per second. Your lifetime earnings still count toward stages even after spending.</p><p>Progress saves automatically in this browser. Closing the game does not earn income; an open, hidden tab earns for up to five minutes. Research timers can advance for up to five minutes between sessions.</p><p>k = thousand, M = million, B = billion. Reset game deletes earnings, upgrades, research and achievements but keeps your settings.</p></details>
+    <label class="settings-row"><span class="settings-copy">Achievement notifications<small>Show achievement and stage unlock pop-ups. Inbox notifications are always saved.</small></span><input type="checkbox" id="notifications"></label>
     <div class="settings-reset"><button class="reset" id="resetBtn" type="button">Reset game</button></div>
   </section>
   <section id="statsContent" hidden>
@@ -895,13 +915,14 @@ body[data-style="cookie"] #cookieArt {display:block;}
     <div class="settings-row">Generator levels purchased<strong id="statGenerators"></strong></div>
     <div class="settings-row" id="statCreditRow" hidden>Legacy progression credit<strong id="statCredit"></strong></div>
     <h3 class="stat-boost-heading">Permanent research boosts</h3>
-    <p class="game-hint">These are permanent bonuses from completed research only, excluding stage boosts and temporary abilities. Lifetime RP includes spent RP.</p>
     <div class="settings-row">Click power<strong id="statResearchClick"></strong></div>
     <div class="settings-row">Passive production<strong id="statResearchAuto"></strong></div>
     <div class="settings-row">Overall production<strong id="statResearchAll"></strong></div>
     <div class="settings-row">Upgrade cost reduction<strong id="statResearchDiscount"></strong></div>
     <div class="settings-row">Research speed<strong id="statResearchSpeed"></strong></div>
     <div class="settings-row">Ability cooldown reduction<strong id="statResearchCooldown"></strong></div>
+    <h3 class="stat-boost-heading" id="statRewardHeading" hidden>Claimed achievement boosts</h3>
+    <div id="statRewardRows" hidden></div>
   </section>
 </dialog>
 
@@ -917,19 +938,18 @@ body[data-style="cookie"] #cookieArt {display:block;}
     <div class="stage-heading"><span id="stageName">Stage 1 · The Beginning</span><span id="stageNumber">1 / 10</span></div>
     <div class="stage-track"><div id="stageFill"></div></div>
     <div class="stage-meta"><span id="stageProgress">0.000 / 200.000 lifetime 67s</span><span id="stageBonus">+0% boost</span></div>
-    <p class="game-hint stage-help">Lifetime earnings unlock stages, even after spending. Each new stage adds +5% production.</p>
   </div>
 </div>
 
 <div id="mainPlay"><button id="clickBtn" aria-label="Earn 67s"><span class="big67">67</span><svg id="cookieArt" viewBox="0 0 280 280" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="cookieDough" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe1a1"/><stop offset=".65" stop-color="#cf873e"/><stop offset="1" stop-color="#9c5127"/></radialGradient><radialGradient id="cookieChip" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="#79422b"/><stop offset="1" stop-color="#321a15"/></radialGradient></defs><circle cx="140" cy="140" r="130" fill="#77401f"/><circle cx="140" cy="136" r="126" fill="url(#cookieDough)" stroke="#e5a25b" stroke-width="4"/><circle cx="140" cy="136" r="116" fill="none" stroke="#a45c31" stroke-opacity=".35" stroke-width="3"/><g fill="url(#cookieChip)" stroke="#65341e" stroke-width="1.5"><path d="M74 48q18-12 29 5t-7 27q-22 6-27-12t5-20Z"/><path d="M156 36q16-7 25 8t-3 26q-22 4-28-11t6-23Z"/><path d="M218 80q21-8 28 13t-10 28q-19 5-24-12t6-29Z"/><path d="M124 100q20-7 29 12t-9 27q-20 5-27-12t7-27Z"/><path d="M47 117q17-10 28 7t-6 27q-20 8-29-8t7-26Z"/><path d="M83 181q22-13 33 7t-8 29q-21 5-29-11t4-25Z"/><path d="M171 158q21-6 30 14t-12 27q-22 4-26-15t8-26Z"/><path d="M213 202q17-7 23 8t-10 24q-16 2-22-12t9-20Z"/><path d="M136 231q14-10 23 5t-3 23q-18 4-24-9t4-19Z"/></g><g fill="#a66132" opacity=".55"><circle cx="112" cy="61" r="4"/><circle cx="196" cy="64" r="5"/><circle cx="96" cy="145" r="4"/><circle cx="149" cy="83" r="3"/><circle cx="183" cy="124" r="5"/><circle cx="232" cy="151" r="4"/><circle cx="55" cy="174" r="4"/><circle cx="137" cy="180" r="3"/><circle cx="170" cy="217" r="4"/><circle cx="70" cy="220" r="3"/></g></svg></button><div id="abilityBar" aria-label="Active abilities" hidden></div></div>
 
 <div class="shop">
-  <h2>Upgrades <span id="upgradeBoost">(+0% boost)</span><span class="shop-help" style="display:block">Each purchase adds the listed income. Dimmed upgrades cost more than your balance or are maxed.</span></h2>
+  <h2>Upgrades <span id="upgradeBoost">(+0%)</span></h2>
   <div id="upgradeList"></div>
 </div>
 
 <div class="buttons-row">
-  <button class="ach-btn" id="achBtn">Achievements <span class="badge-count" id="achBadge">0</span></button>
+  <button class="ach-btn" id="achBtn">Achievements <span id="achBadge" hidden>0</span></button>
 </div>
 
 <div id="modalBackdrop" aria-hidden="true">
@@ -958,7 +978,6 @@ body[data-style="cookie"] #cookieArt {display:block;}
     Unlocked <span class="count" id="achUnlockedCount">0</span> / <span id="achTotalCount">0</span>
   </div>
   <div class="ach-progress"><div class="fill" id="achProgressFill"></div></div>
-  <p class="game-hint ach-help">Complete milestones to unlock achievements. Use the arrows to browse related goals. Later chapters unlock as you progress.</p>
   <div id="achList"></div>
 </aside>
 
@@ -995,30 +1014,36 @@ function labUnlocked(){return stageIndex()>=4;}
 function generatorCount(){return GENERATORS.reduce((n,g)=>n+(state.lab.generators[g.id]||0),0);}
 function rpRate(){return GENERATORS.reduce((n,g)=>n+(state.lab.generators[g.id]||0)*g.rate,0);}
 function grantRP(n){if(n>0&&Number.isFinite(n)){state.lab.rp+=n;state.lab.rpEarned+=n;}}
-function claimRP(key,n){if(!state.lab.claimed[key]){state.lab.claimed[key]=true;grantRP(n);}}
+// Milestone payouts are queued once, rather than granted automatically.
 function grantProgressRP(){
- if(!labUnlocked()) return;
- for(let i=1;i<=stageIndex();i++) claimRP('stage:'+i,5);
- for(let i=1;i<unlockedChapter();i++) claimRP('chapter:'+i,50);
- if(progressEarned()>=FINAL_GOAL) claimRP('chapter:3',50);
- for(const a of ACHIEVEMENTS) if(a.chapter<=unlockedChapter()&&unlockedAch[a.id]) claimRP('ach:'+a.id,2);
+ let changed=false;
+ for(let i=1;i<=stageIndex();i++) if(!state.lab.claimed['stage:'+i]) changed=queueNotice('stage:'+i,`Chapter ${chapterForStage(i)} · Stage ${i%10+1} unlocked: ${STAGES[i].name}`,{rp:5})||changed;
+ for(let i=1;i<=3;i++) if((i<unlockedChapter()||i===3&&progressEarned()>=FINAL_GOAL)&&!state.lab.claimed['chapter:'+i]) changed=queueNotice('chapter:'+i,`Chapter ${i} complete!`,{rp:50})||changed;
+ for(const a of ACHIEVEMENTS) if(a.chapter<=unlockedChapter()&&unlockedAch[a.id]){
+   const rp=state.lab.claimed['ach:'+a.id]?0:2;
+   const bonus=SPECIAL_REWARDS[a.id]||{};
+   if(rp||Object.keys(bonus).length) changed=queueNotice('ach:'+a.id,`${a.hidden?'Hidden achievement':'Achievement'} unlocked: ${a.name}`,{...bonus,rp:rp+(bonus.rp||0)})||changed;
+ }
  const n=Object.keys(state.lab.done).length;
- for(let i=5;i<=n;i+=5) claimRP('research:'+i,Math.min(20,i));
+ for(let i=5;i<=n;i+=5) if(!state.lab.claimed['research:'+i]) changed=queueNotice('research:'+i,`Research milestone: ${i} technologies discovered`,{rp:Math.min(20,i)})||changed;
+ if(labUnlocked()) changed=queueNotice('info:lab','Research Laboratory unlocked!',{})||changed;
+ if(changed){refreshInboxBadge();if($('inboxDialog').open)renderInbox();saveNow();}
 }
 function techLevel(t){const v=state.lab.done[t.id];return v===true?1:Math.min(5,Math.floor(nonnegative(v)));}
 function researchPrice(t,level=techLevel(t)+1){return {rp:Math.ceil(t.rp*1.6**(level-1)),cost:Math.ceil(t.cost*1.6**(level-1)),seconds:Math.ceil(t.seconds*1.25**(level-1))};}
 function researchLevels(){return TECH.reduce((n,t)=>n+techLevel(t),0);}
 function researchSum(kind){return TECH.reduce((n,t)=>{const level=techLevel(t);return n+(t.kind===kind&&level?t.value*(1+.25*(level-1)):0);},0);}
-function researchSpeed(){return 1+researchSum('research_speed');}
+function researchSpeed(){return (1+researchSum('research_speed'))*(1+rewardSum('speed'));}
 function abilityExtra(id){return TECH.reduce((n,t)=>n+(t.kind===id?Math.max(0,techLevel(t)-1):0),0);}
 function abilityValue(a,level,extra=abilityExtra(a.id)){const base=a.values[level-1];return a.id==='market'?Math.min(.65,base+.01*extra):Number((base*(1+.05*extra)).toFixed(3));}
 function abilityLevel(id){return TECH.reduce((n,t)=>t.kind===id&&state.lab.done[t.id]?Math.max(n,t.value):n,0);}
 function activeValue(id,at=Date.now(),fallback=1){const a=state.lab.abilities[id];return a&&a.until>at&&abilityLevel(id)>0?a.value:fallback;}
 function productionFactors(at=Date.now()){
- const common=stageBoost()*(1+researchSum('all'))*activeValue('hyper',at);
- return {click:common*(1+researchSum('click'))*activeValue('tap',at),auto:common*(1+researchSum('auto'))*activeValue('over',at)};
+ const common=commonBoost(at);
+ return {click:common*(1+researchSum('click'))*(1+rewardSum('click'))*activeValue('tap',at),auto:common*(1+researchSum('auto'))*(1+rewardSum('auto'))*activeValue('over',at)};
 }
-function priceFactor(at=Date.now()){return (1-Math.min(.8,researchSum('discount')))*(1-activeValue('market',at,0));}
+function commonBoost(at=Date.now()){return stageBoost()*(1+researchSum('all'))*(1+rewardSum('boost'))*activeValue('hyper',at);}
+function priceFactor(at=Date.now()){return (1-Math.min(.8,researchSum('discount')+rewardSum('discount')))*(1-activeValue('market',at,0));}
 function upgradeBase(u){return Number(u.desc.match(/[\d,]+/)[0].replaceAll(',',''));}
 function upgradeDescription(u){const click=u.desc.includes('per click'),base=upgradeBase(u),mult=productionFactors()[click?'click':'auto'];return '+'+fmt(base*mult,true)+' per '+(click?'click':'second');}
 function researchEffect(t,level){
@@ -1054,7 +1079,7 @@ function advanceLabClock(now,earn){
    if(boundary<=at) boundary=Math.min(end,at+1);
    const dt=(boundary-at)/1000;
    if(earn){add67(state.autoPerSec*dt);if(labUnlocked()) grantRP(rpRate()*dt);}
-   if(project){project.remaining=Math.max(0,project.remaining-dt*speed);if(project.remaining<=.00001){state.lab.done[project.id]=project.level||1;state.lab.project=null;}}
+   if(project){project.remaining=Math.max(0,project.remaining-dt*speed);if(project.remaining<=.00001){state.lab.done[project.id]=project.level||1;state.lab.project=null;const tech=TECH.find(t=>t.id===project.id);if(tech&&queueNotice(`info:tech:${project.id}:${project.level||1}`,`${tech.name} · Lv.${project.level||1} completed`,{})){refreshInboxBadge();if($('inboxDialog').open)renderInbox();}}}
    at=boundary;
  }
  state.lab.clock=now; state.lastTick=now;
@@ -1119,7 +1144,7 @@ function setupLabUI(){
 }
 function setLabPage(gens){$('labGenContent').hidden=!gens;$('labTechContent').hidden=gens;$('labGenTab').classList.toggle('active',gens);$('labTechTab').classList.toggle('active',!gens);refreshLabUI();}
 function currencyPlural(){return preferences.style==='cookie'?'cookies':'67s';}
-function themeText(text){return preferences.style==='cookie'?text.replace(/\b67s\b/g,'cookies').replace(/\bthe 67\b/g,'the cookie').replace(/\b67\b/g,'Cookie'):text;}
+function themeText(text){return preferences.style==='cookie'?text.replace(/\b67s\b/g,'cookies').replace(/\bthe 67\b/g,'the cookie').replace(/\b67\b(?!\s+(?:levels|total upgrade))/g,'Cookie'):text;}
 function setText(el,value){if(el.textContent!==value)el.textContent=value;}
 function refreshLabUI(){
  const unlocked=labUnlocked(),l=state.lab,now=Date.now();$('labBtn').hidden=!unlocked;$('rpLine').hidden=!unlocked;$('labUnlockHint').hidden=unlocked;
@@ -1164,6 +1189,7 @@ function refreshLabUI(){
 
 const state = {
   lab: freshLab(),
+  inbox: {},
   score: 0,
   clickPower: 1,
   clickCount: 0,
@@ -1238,6 +1264,12 @@ if (saved) {
       else state.totalEarned = state.score; // migrate older saves into the stage system
       if (data.hasReset === true) state.hasReset = true;
       state.lab = data.lab ? loadLab(data.lab) : freshLab(state.totalEarned);
+      if(data.inbox && typeof data.inbox==='object' && !Array.isArray(data.inbox)) {
+        for(const [id,n] of Object.entries(data.inbox)) if(/^[\w:-]+$/.test(id)&&n&&typeof n.message==='string') {
+          const reward=n.reward||{};
+          state.inbox[id]={message:n.message,reward:{rp:nonnegative(reward.rp),boost:nonnegative(reward.boost),click:nonnegative(reward.click),auto:nonnegative(reward.auto),speed:nonnegative(reward.speed),discount:nonnegative(reward.discount)},read:n.read===true,claimed:n.claimed===true,at:nonnegative(n.at)};
+        }
+      }
 
       if (Array.isArray(data.upgrades)) {
         const balanced = {
@@ -1370,6 +1402,7 @@ function recalc(at = Date.now()) {
 function serializeState() {
   return JSON.stringify({
     lab: state.lab,
+    inbox: state.inbox,
     score: state.score,
     clickCount: state.clickCount,
     totalEarned: state.totalEarned,
@@ -1474,7 +1507,16 @@ const FULL_SET_UPGRADE_IDS = ['power', 'auto', 'mega', 'turbo', 'industry', 'emp
 const sumUpgradeLevels = s => s.upgrades.reduce((a, u) => a + u.level, 0);
 const upgradeLevel = (s, id) => { const u = s.upgrades.find(x => x.id === id); return u ? u.level : 0; };
 const lifetime = s => s.totalEarned;
+const SPECIAL_REWARDS = {
+ clicks_10000:{click:.03},clicks_50000:{click:.05},earned_25m:{boost:.02},c2_finish:{boost:.03},c3_earned185b:{boost:.05},
+ lab_2_research_12:{speed:.05},lab_3_research_20:{speed:.05},c3_collection:{discount:.02},
+ hidden_67_one:{click:.02},hidden_67_total:{boost:.01},hidden_balanced:{auto:.02},hidden_combo:{speed:.03}
+};
 const ACHIEVEMENTS = [
+  {id:'hidden_67_one',chapter:1,hidden:true,icon:'✦',name:'Lucky Specialist',desc:'Purchase 67 levels of any single upgrade.',progress:s=>({current:Math.max(...s.upgrades.map(u=>u.level)),target:67})},
+  {id:'hidden_67_total',chapter:1,hidden:true,icon:'✦',name:'Lucky Collector',desc:'Purchase 67 total upgrade levels.',progress:s=>({current:sumUpgradeLevels(s),target:67})},
+  {id:'hidden_balanced',chapter:1,hidden:true,icon:'✦',name:'Triple Ten',desc:'Own at least 10 levels each of Finger Strength, Auto-Clicker and Mega 67.',progress:s=>({current:['power','auto','mega'].filter(id=>upgradeLevel(s,id)>=10).length,target:3})},
+  {id:'hidden_combo',chapter:2,hidden:true,icon:'✦',name:'Power Combination',desc:'Have two temporary abilities active at the same time.',progress:s=>({current:Object.values(s.lab.abilities).filter(a=>a.until>Date.now()).length,target:2})},
   // Chapter 1 — grouped by type, each progression is low to high.
   { id:'first_click', chapter:1, group:'clicks', icon:'👆', name:'First Tap', desc:'Click the 67 for the first time.', progress:s=>({current:Math.min(s.clickCount,1),target:1}) },
   { id:'clicks_100', chapter:1, group:'clicks', icon:'💯', name:'Century Clicker', desc:'Click 100 times.', progress:s=>({current:Math.min(s.clickCount,100),target:100}) },
@@ -1610,6 +1652,7 @@ function checkAchievements() {
   }
   grantProgressRP();
   if (newly.length) {
+    rebuildAchievementGroups();
     saveAchievements();
     if (preferences.notifications) newly.forEach(n => enqueueToast(n));
     renderAchievements();
@@ -1631,7 +1674,7 @@ let GROUPS = {};
 function rebuildAchievementGroups() {
   GROUP_ORDER = [];
   GROUPS = {};
-  for (const a of ACHIEVEMENTS.filter(item => item.chapter === selectedAchChapter)) {
+  for (const a of ACHIEVEMENTS.filter(item => item.chapter === selectedAchChapter && (!item.hidden || unlockedAch[item.id])).sort((a,b)=>Number(!!a.hidden)-Number(!!b.hidden))) {
     const g = a.group || a.id;
     if (!GROUPS[g]) { GROUPS[g] = []; GROUP_ORDER.push(g); }
     GROUPS[g].push(a);
@@ -1663,7 +1706,7 @@ let achRowRefs = [];
 const fmtAch = (n, a) => fmt(n, ['wealth', 'lifetime', 'production', 'click_power'].includes(a.group));
 
 function renderAchievements() {
-  const visibleAchievements = ACHIEVEMENTS.filter(a => a.chapter === selectedAchChapter);
+  const visibleAchievements = ACHIEVEMENTS.filter(a => a.chapter === selectedAchChapter && (!a.hidden || unlockedAch[a.id]));
   const total = visibleAchievements.length;
   let count = 0;
   achRowRefs = [];
@@ -1729,6 +1772,7 @@ function renderAchievements() {
         <div class="info">
           <div class="name">${themeText(current.name)}${isUnlocked ? ' <span class="badge">UNLOCKED</span>' : ''}</div>
           <div class="desc">${themeText(current.desc)}</div>
+          ${SPECIAL_REWARDS[current.id]?`<div class="ach-reward">${rewardText(SPECIAL_REWARDS[current.id])}${isUnlocked?state.inbox['ach:'+current.id]?.claimed?' · Claimed':' · Claim in notifications':' reward'}</div>`:''}
         </div>
         ${flipHtml}
       </div>
@@ -1773,7 +1817,7 @@ function renderAchievements() {
   chapterTab2.textContent = chapter2Unlocked() ? 'Chapter 2' : 'Chapter 2 · Locked';
   achProgressFill.style.width = (total ? (count / total) * 100 : 0) + '%';
   achBadge.textContent = ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length;
-  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter()).length}`;
+  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && (!a.hidden || unlockedAch[a.id])).length}`;
 }
 
 function refreshAchievementProgress() {
@@ -1790,7 +1834,7 @@ function refreshAchievementProgress() {
 function updateAchBadge() {
   const count = ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length;
   achBadge.textContent = ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length;
-  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter()).length}`;
+  achHeaderCount.textContent = `${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && unlockedAch[a.id]).length} / ${ACHIEVEMENTS.filter(a => a.chapter <= unlockedChapter() && (!a.hidden || unlockedAch[a.id])).length}`;
 }
 
 const achPanel = $('achPanel');
@@ -1898,7 +1942,7 @@ function tick() {
   save();
 }
 
-function refreshUpgradeBoost(){const f=productionFactors(),pct=v=>{const n=Number(((v-1)*100).toFixed(2));return (n>=0?'+':'')+n+'%';};setText($('upgradeBoost'),Math.abs(f.click-f.auto)<1e-9?`(${pct(f.click)} boost)`:`(${pct(f.click)} click / ${pct(f.auto)} auto)`);}
+function refreshUpgradeBoost(){const n=Number(((commonBoost()-1)*100).toFixed(2));setText($('upgradeBoost'),`(${n>=0?'+':''}${n}%)`);}
 function refreshUpgradeLocks() {
   refreshUpgradeBoost();
   const rows = listEl.children;
@@ -1961,6 +2005,9 @@ modalConfirm.addEventListener('click', () => {
   state.clickCount = 0;
   state.totalEarned = 0;
   state.lab = freshLab();
+  state.inbox = {};
+  inboxHeldDots.clear();
+  refreshInboxBadge();
   state.hasReset = true;
   state.lastTick = Date.now();
   for (const u of state.upgrades) u.level = 0;
@@ -2014,6 +2061,7 @@ function refreshStats(){
   $('statGenerators').textContent=generatorCount().toLocaleString('en-US');
   $('statCreditRow').hidden=!state.lab.credit;
   $('statCredit').textContent=fullNumber(state.lab.credit,3);
+  const rewards=['boost','click','auto','speed','discount'].map(key=>[key,rewardSum(key)]).filter(([,n])=>n>0);$('statRewardHeading').hidden=$('statRewardRows').hidden=!rewards.length;const rewardLabels={boost:'Overall production',click:'Click power',auto:'Passive production',speed:'Research speed',discount:'Upgrade cost reduction'};const rewardHTML=rewards.map(([key,n])=>`<div class="settings-row">${rewardLabels[key]}<strong>+${Number((n*100).toFixed(2))}%</strong></div>`).join('');if($('statRewardRows').innerHTML!==rewardHTML)$('statRewardRows').innerHTML=rewardHTML;
   const pct=(n,minus=false)=>(minus?'−':'+')+fullNumber(n*100,2)+'%';
   for(const [id,kind,minus] of [['Click','click',false],['Auto','auto',false],['All','all',false],['Discount','discount',true],['Speed','research_speed',false],['Cooldown','cooldown',true]]){const n=researchSum(kind);setText($('statResearch'+id),pct(kind==='discount'?Math.min(.8,n):n,minus));}
 }
@@ -2022,7 +2070,7 @@ $('gameStyle').addEventListener('change',()=>{
   preferences.style=$('gameStyle').value;
   applyPreferences();
   safeSetItem('clicker67_settings',JSON.stringify(preferences));
-  render();renderAchievements();refreshAchievementProgress();refreshStats();
+  render();renderAchievements();refreshAchievementProgress();refreshStats();if($('inboxDialog').open)renderInbox();
   if(toastEl?.dataset.achievementName)toastEl.textContent='🏆 Achievement unlocked: '+themeText(toastEl.dataset.achievementName);
   const stageToast=$('stageToast');
   if(stageToast.dataset.stageIndex!==undefined){const i=Number(stageToast.dataset.stageIndex);const strong=stageToast.querySelector('strong');if(strong&&STAGES[i])strong.textContent=`✨ Chapter ${chapterForStage(i)} · Stage ${i%10+1} unlocked: ${themeText(STAGES[i].name)}`;}
@@ -2033,7 +2081,49 @@ $('statsTab').onclick=()=>settingsPage(true);
 $('settingsBtn').onclick=()=>{settingsPage(false);$('settingsDialog').showModal();};
 $('settingsClose').onclick=()=>$('settingsDialog').close();
 $('settingsDialog').addEventListener('click',e=>{if(e.target===$('settingsDialog')) {const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
+const inboxHeldDots=new Set();
+function rewardSum(kind){return Object.values(state.inbox).reduce((n,x)=>n+(x.claimed?(x.reward[kind]||0):0),0);}
+function hasReward(n){return Object.values(n.reward).some(v=>v>0);}
+function rewardText(r){const items=[];if(r.rp)items.push(`+${r.rp} RP`);for(const [key,label] of [['boost','production'],['click','click power'],['auto','passive income'],['speed','research speed'],['discount','upgrade discount']])if(r[key])items.push(`+${Number((r[key]*100).toFixed(2))}% ${label}`);return items.join(' · ');}
+function queueNotice(id,message,reward){
+ if(Object.hasOwn(state.inbox,id))return false;
+ const n={message,reward,read:false,claimed:false,at:Date.now()};state.inbox[id]=n;
+ if($('inboxDialog').open&&!hasReward(n)){inboxHeldDots.add(id);n.read=true;}
+ return true;
+}
+function refreshInboxBadge(){const pending=Object.values(state.inbox).some(n=>!n.read||hasReward(n)&&!n.claimed)||inboxHeldDots.size>0;$('inboxBadge').hidden=!pending;$('inboxBtn').setAttribute('aria-label',pending?'Notifications, unread or unclaimed items':'Notifications');}
+function renderInbox(){
+ const list=$('inboxList'),scroll=$('inboxDialog').scrollTop;list.replaceChildren();
+ const entries=Object.entries(state.inbox).sort((a,b)=>b[1].at-a[1].at);
+ if(!entries.length){const p=document.createElement('p');p.className='lab-muted';p.textContent='No notifications yet.';list.append(p);}
+ for(const [id,n] of entries){
+  const pending=hasReward(n)&&!n.claimed, row=document.createElement(pending?'button':'div');row.className='inbox-row'+(pending?' claimable':'');
+  const dot=document.createElement('span');dot.className='inbox-dot'+(!n.read||pending||inboxHeldDots.has(id)?' unread':'');dot.setAttribute('aria-hidden','true');
+  const message=document.createElement('span');message.className='inbox-message';message.textContent=themeText(n.message);
+  const reward=document.createElement('span');reward.className='inbox-reward';reward.textContent=rewardText(n.reward);
+  if(hasReward(n)){const status=document.createElement('small');status.textContent=pending?'Click to claim':'Claimed';reward.append(status);}
+  if(pending){row.type='button';row.setAttribute('aria-label',message.textContent+'. Claim '+rewardText(n.reward));row.onclick=()=>claimNotice(id);}
+  row.append(dot,message,reward);list.append(row);
+ }
+ $('inboxDialog').scrollTop=scroll;refreshInboxBadge();
+}
+function claimNotice(id){
+ const n=state.inbox[id];if(!n||n.claimed||!hasReward(n))return;
+ tick();n.claimed=true;n.read=true;inboxHeldDots.delete(id);
+ if(n.reward.rp)grantRP(n.reward.rp);
+ if(/^(stage|chapter|ach|research):/.test(id))state.lab.claimed[id]=true;
+ saveNow();render();checkAchievements();renderAchievements();refreshStats();renderInbox();
+}
+$('inboxBtn').onclick=()=>{
+ $('inboxDialog').showModal();inboxHeldDots.clear();
+ for(const [id,n] of Object.entries(state.inbox))if(!hasReward(n)&&!n.read){inboxHeldDots.add(id);n.read=true;}
+ saveNow();renderInbox();
+};
+$('inboxClose').onclick=()=>$('inboxDialog').close();
+$('inboxDialog').addEventListener('close',()=>{inboxHeldDots.clear();refreshInboxBadge();saveNow();});
+$('inboxDialog').addEventListener('click',e=>{if(e.target===$('inboxDialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
 applyPreferences();
+refreshInboxBadge();
 const shopFade=document.querySelector('.shop'),shopTitle=shopFade.querySelector('h2');
 function updateShopFade(){
  if(wideQuery.matches){listEl.style.removeProperty('--shop-clip');listEl.style.removeProperty('--shop-fade');return;}
