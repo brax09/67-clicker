@@ -886,17 +886,32 @@ body[data-style="cookie"] #clickBtn #cookieArt {display:block;width:100%;height:
 @media(min-width:1100px) and (min-height:540px){#mainPlay #clickBtn{--number-size:clamp(120px,30vh,285px);--cookie-size:clamp(130px,32vh,265px);}}
 @media(min-width:1100px) and (min-height:540px) and (max-height:650px){#mainPlay #clickBtn{--number-size:142.5px;--cookie-size:132px;}}
 @media(max-width:1099px), (max-height:539px){#mainPlay{padding:clamp(20px,5vh,45px) 0;gap:12px;}}
+
+/* v13 backpack and unified compact cards */
+#bagBtn{position:fixed;top:10px;left:172px;z-index:100;width:46px;height:46px;display:grid;place-items:center;border:1px solid #ffffff44;border-radius:11px;background:#16213e;color:#86efac;cursor:pointer;}
+#bagDialog{position:fixed;inset:0;margin:auto;width:min(440px,94vw);max-height:85dvh;overflow:auto;padding:20px;border:1px solid #ffffff44;border-radius:16px;background:#1f2544;color:white;}
+#bagDialog::backdrop{background:#0009;}#bagDialog h2{color:#86efac;font-size:20px;}
+#bagGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px;margin:12px 0;}
+.item-tile{position:relative;min-width:0;aspect-ratio:1;max-width:100px;border:1px solid #ffffff44;border-radius:12px;background:#ffffff09;color:var(--item-color);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.item-tile[aria-pressed=true]{border-color:var(--item-color);background:#ffffff16;}
+.item-icon{font-size:30px;line-height:1.1;}.item-mark{font-size:11px;font-weight:700;}.item-count{position:absolute;bottom:5px;right:7px;color:white;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;}
+.item-tile[data-empty=true] .item-icon,.item-tile[data-empty=true] .item-mark{opacity:.4;}
+#bagDetail{min-height:110px;display:grid;gap:8px;}#bagDetail h3{font-size:14px;}#bagDescription{font-size:12px;line-height:1.45;color:#d0d8ed;}
+#researchItems{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}#researchItems button{flex:1;min-width:100px;font-size:11px;}
+#boostStatus{font-size:12px;color:#86efac;margin-top:5px;}
 </style>
 </head>
 <body>
 <button id="settingsBtn" aria-label="Open settings" title="Settings">⚙</button>
 <button id="inboxBtn" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="inboxBadge" hidden></span></button>
 <button id="labBtn" aria-label="Open Research Laboratory" title="Research Laboratory" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v7L4.6 19a1.4 1.4 0 0 0 1.2 2h12.4a1.4 1.4 0 0 0 1.2-2L14 10V3M8 15h8"/><circle cx="10" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17" r=".6" fill="currentColor"/></svg></button>
+<button id="bagBtn" type="button" aria-label="Backpack" title="Backpack"><svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="14" height="15" rx="4"/><path d="M9 6V4a3 3 0 0 1 6 0v2M5 11h14M9 15h6v3H9zM3 12v6m18-6v6"/></svg></button>
+<dialog id="bagDialog" aria-labelledby="bagTitle"><div class="settings-head"><h2 id="bagTitle">Backpack</h2><button class="ach-close" id="bagClose" aria-label="Close backpack">×</button></div><h3 class="lab-section-title">Consumables</h3><div id="bagGrid"></div><div id="bagDetail" class="lab-card"><h3 id="bagItemName"></h3><p id="bagDescription"></p><button class="lab-action" id="bagUse" type="button">Use</button></div></dialog>
 <dialog id="labDialog" aria-labelledby="labTitle">
  <div class="settings-head"><h2 class="lab-heading" id="labTitle">Research Laboratory</h2><button class="ach-close" id="labClose" aria-label="Close laboratory">×</button></div>
  <div class="lab-wallet" id="labWallet"></div>
- <details class="help-details"><summary>How research works</summary><p>Earn RP from claimed milestone rewards and generators. Research costs RP and <span data-theme-text="67s">67s</span>; only one project can run at a time. Completed levels are permanent. Later levels need later stages; linked technologies require the previous technology at Lv.1.</p><p>Cards show effects, prices and time. Researched abilities appear below the main target; cooldowns start on activation. Scroll the ability research row sideways.</p></details>
- <div id="researchActive" class="lab-card"><strong id="researchName"></strong><progress id="researchBar" max="1" value="0"></progress><p id="researchTime"></p></div>
+ 
+ <div id="researchActive" class="lab-card"><strong id="researchName"></strong><progress id="researchBar" max="1" value="0"></progress><p id="researchTime"></p><div id="researchItems"><button id="rush60Use" class="lab-action" type="button"></button><button id="rush300Use" class="lab-action" type="button"></button></div></div>
  <div class="chapter-tabs"><button class="chapter-tab active" id="labTechTab">Research</button><button class="chapter-tab" id="labGenTab">Generators</button></div>
  <section id="labTechContent"><div id="labResearch"></div></section>
  <section id="labGenContent" hidden><p class="lab-muted">Buy generators with <span data-theme-text="67s">67s</span> to earn RP automatically while the game runs. Every level adds the shown RP/sec, and each generator has a maximum of 10 levels.</p><div id="labGenerators"></div></section>
@@ -944,7 +959,7 @@ body[data-style="cookie"] #clickBtn #cookieArt {display:block;width:100%;height:
   <div><span data-theme-text="67s">67s</span>: <span class="score" id="score">0.000</span></div>
   <div class="per-click">+<span id="perClick">1</span> per click</div>
   <div class="per-sec">+<span id="perSec">0</span> per second</div>
-  <div id="rpLine" class="lab-wallet" title="Research Points and automatic RP earned per second" hidden></div>
+  <div id="boostStatus" hidden></div><div id="rpLine" class="lab-wallet" title="Research Points and automatic RP earned per second" hidden></div>
   <p id="labUnlockHint" class="game-hint">Research Laboratory unlocks at Stage 5.</p>
   <div class="stage-card" aria-live="polite">
     <div class="stage-heading"><span id="stageName">Stage 1 · The Beginning</span><span id="stageNumber">1 / 10</span></div>
@@ -994,12 +1009,11 @@ body[data-style="cookie"] #clickBtn #cookieArt {display:block;width:100%;height:
 </aside>
 
 <script>
-const TECH = [{"id":"basic","name":"Basic Automation","branch":"Automation","stage":4,"rp":12,"cost":5000,"seconds":30,"kind":"auto","value":0.05,"req":null},{"id":"finger","name":"Click Mechanics","branch":"Clicking","stage":4,"rp":30,"cost":7500,"seconds":120,"kind":"click","value":0.15,"req":null},{"id":"efficiency","name":"Efficient Manufacturing","branch":"Economy","stage":5,"rp":55,"cost":25000,"seconds":180,"kind":"discount","value":0.05,"req":null},{"id":"tap1","name":"Super Tap","branch":"Abilities","stage":6,"rp":45,"cost":100000,"seconds":90,"kind":"tap","value":1,"req":null},{"id":"over1","name":"Overclock","branch":"Abilities","stage":8,"rp":90,"cost":1500000,"seconds":300,"kind":"over","value":1,"req":null},{"id":"robotics","name":"Advanced Robotics","branch":"Automation","stage":7,"rp":135,"cost":350000,"seconds":480,"kind":"auto","value":0.15,"req":"basic"},{"id":"precision","name":"Precision Clicking","branch":"Clicking","stage":6,"rp":45,"cost":90000,"seconds":120,"kind":"click","value":0.1,"req":"finger"},{"id":"recycling","name":"Material Recycling","branch":"Economy","stage":7,"rp":80,"cost":300000,"seconds":180,"kind":"discount","value":0.03,"req":"efficiency"},{"id":"tap2","name":"Super Tap II","branch":"Abilities","stage":8,"rp":105,"cost":1800000,"seconds":240,"kind":"tap","value":2,"req":"tap1"},{"id":"over2","name":"Overclock II","branch":"Abilities","stage":9,"rp":135,"cost":4500000,"seconds":300,"kind":"over","value":2,"req":"over1"},{"id":"quantum","name":"Quantum Amplification","branch":"Clicking","stage":10,"rp":230,"cost":8000000,"seconds":720,"kind":"click","value":0.25,"req":"precision"},{"id":"dimension","name":"Advanced Materials","branch":"Economy","stage":11,"rp":350,"cost":12000000,"seconds":900,"kind":"discount","value":0.1,"req":"recycling"},{"id":"market1","name":"Market Crash","branch":"Abilities","stage":12,"rp":150,"cost":14000000,"seconds":240,"kind":"market","value":1,"req":null},{"id":"warp1","name":"Time Warp","branch":"Abilities","stage":15,"rp":250,"cost":28000000,"seconds":360,"kind":"warp","value":1,"req":null},{"id":"surge1","name":"Research Surge","branch":"Research","stage":17,"rp":300,"cost":45000000,"seconds":480,"kind":"research_speed","value":0.05,"req":null},{"id":"tap3","name":"Super Tap III","branch":"Abilities","stage":15,"rp":300,"cost":30000000,"seconds":480,"kind":"tap","value":3,"req":"tap2"},{"id":"market2","name":"Market Crash II","branch":"Abilities","stage":16,"rp":325,"cost":38000000,"seconds":480,"kind":"market","value":2,"req":"market1"},{"id":"warp2","name":"Time Warp II","branch":"Abilities","stage":18,"rp":400,"cost":60000000,"seconds":600,"kind":"warp","value":2,"req":"warp1"},{"id":"mass","name":"Mass Production","branch":"Automation","stage":14,"rp":300,"cost":24000000,"seconds":600,"kind":"auto","value":0.2,"req":"robotics"},{"id":"multi","name":"Integrated Production","branch":"Automation","stage":19,"rp":625,"cost":90000000,"seconds":1200,"kind":"all","value":0.25,"req":"mass"},{"id":"temporal","name":"Cooldown Optimization","branch":"Abilities","stage":20,"rp":1000,"cost":110000000,"seconds":1500,"kind":"cooldown","value":0.2,"req":null},{"id":"over3","name":"Overclock III","branch":"Abilities","stage":20,"rp":550,"cost":100000000,"seconds":600,"kind":"over","value":3,"req":"over2"},{"id":"market3","name":"Market Crash III","branch":"Abilities","stage":21,"rp":625,"cost":120000000,"seconds":600,"kind":"market","value":3,"req":"market2"},{"id":"warp3","name":"Time Warp III","branch":"Abilities","stage":22,"rp":700,"cost":150000000,"seconds":720,"kind":"warp","value":3,"req":"warp2"},{"id":"surge2","name":"Research Surge II","branch":"Research","stage":21,"rp":575,"cost":120000000,"seconds":600,"kind":"research_speed","value":0.1,"req":"surge1"},{"id":"surge3","name":"Research Surge III","branch":"Research","stage":25,"rp":1000,"cost":270000000,"seconds":900,"kind":"research_speed","value":0.15,"req":"surge2"},{"id":"hyper1","name":"Hyperdrive","branch":"Abilities","stage":24,"rp":750,"cost":220000000,"seconds":600,"kind":"hyper","value":1,"req":null},{"id":"hyper2","name":"Hyperdrive II","branch":"Abilities","stage":26,"rp":1125,"cost":330000000,"seconds":900,"kind":"hyper","value":2,"req":"hyper1"},{"id":"hyper3","name":"Hyperdrive III","branch":"Abilities","stage":28,"rp":1500,"cost":500000000,"seconds":1200,"kind":"hyper","value":3,"req":"hyper2"},{"id":"ultimate","name":"Unified Production","branch":"Automation","stage":29,"rp":1675,"cost":760000000,"seconds":1800,"kind":"all","value":0.5,"req":"multi"}];
+const TECH = [{"id":"basic","name":"Mechanization","branch":"Automation","stage":4,"rp":12,"cost":5000,"seconds":30,"kind":"auto","value":0.05,"req":null},{"id":"finger","name":"Dexterity","branch":"Clicking","stage":4,"rp":30,"cost":7500,"seconds":120,"kind":"click","value":0.15,"req":null},{"id":"efficiency","name":"Lean Manufacturing","branch":"Economy","stage":5,"rp":55,"cost":25000,"seconds":180,"kind":"discount","value":0.05,"req":null},{"id":"tap1","name":"Super Tap","branch":"Abilities","stage":6,"rp":45,"cost":100000,"seconds":90,"kind":"tap","value":1,"req":null},{"id":"over1","name":"Overclock","branch":"Abilities","stage":8,"rp":90,"cost":1500000,"seconds":300,"kind":"over","value":1,"req":null},{"id":"robotics","name":"Robotics","branch":"Automation","stage":7,"rp":135,"cost":350000,"seconds":480,"kind":"auto","value":0.15,"req":"basic"},{"id":"precision","name":"Fine Motor","branch":"Clicking","stage":6,"rp":45,"cost":90000,"seconds":120,"kind":"click","value":0.1,"req":"finger"},{"id":"recycling","name":"Recycling","branch":"Economy","stage":7,"rp":80,"cost":300000,"seconds":180,"kind":"discount","value":0.03,"req":"efficiency"},{"id":"tap2","name":"Super Tap II","branch":"Abilities","stage":8,"rp":105,"cost":1800000,"seconds":240,"kind":"tap","value":2,"req":"tap1"},{"id":"over2","name":"Overclock II","branch":"Abilities","stage":9,"rp":135,"cost":4500000,"seconds":300,"kind":"over","value":2,"req":"over1"},{"id":"quantum","name":"Resonance","branch":"Clicking","stage":10,"rp":230,"cost":8000000,"seconds":720,"kind":"click","value":0.25,"req":"precision"},{"id":"dimension","name":"Alloys","branch":"Economy","stage":11,"rp":350,"cost":12000000,"seconds":900,"kind":"discount","value":0.1,"req":"recycling"},{"id":"market1","name":"Market Crash","branch":"Abilities","stage":12,"rp":150,"cost":14000000,"seconds":240,"kind":"market","value":1,"req":null},{"id":"surge1","name":"Research Surge","branch":"Research","stage":17,"rp":300,"cost":45000000,"seconds":480,"kind":"research_speed","value":0.05,"req":null},{"id":"tap3","name":"Super Tap III","branch":"Abilities","stage":15,"rp":300,"cost":30000000,"seconds":480,"kind":"tap","value":3,"req":"tap2"},{"id":"market2","name":"Market Crash II","branch":"Abilities","stage":16,"rp":325,"cost":38000000,"seconds":480,"kind":"market","value":2,"req":"market1"},{"id":"mass","name":"Mass Production","branch":"Automation","stage":14,"rp":300,"cost":24000000,"seconds":600,"kind":"auto","value":0.2,"req":"robotics"},{"id":"multi","name":"Synergy","branch":"Automation","stage":19,"rp":625,"cost":90000000,"seconds":1200,"kind":"all","value":0.25,"req":"mass"},{"id":"temporal","name":"Quick Recovery","branch":"Abilities","stage":20,"rp":1000,"cost":110000000,"seconds":1500,"kind":"cooldown","value":0.2,"req":null},{"id":"over3","name":"Overclock III","branch":"Abilities","stage":20,"rp":550,"cost":100000000,"seconds":600,"kind":"over","value":3,"req":"over2"},{"id":"market3","name":"Market Crash III","branch":"Abilities","stage":21,"rp":625,"cost":120000000,"seconds":600,"kind":"market","value":3,"req":"market2"},{"id":"surge2","name":"Research Surge II","branch":"Research","stage":21,"rp":575,"cost":120000000,"seconds":600,"kind":"research_speed","value":0.1,"req":"surge1"},{"id":"surge3","name":"Research Surge III","branch":"Research","stage":25,"rp":1000,"cost":270000000,"seconds":900,"kind":"research_speed","value":0.15,"req":"surge2"},{"id":"hyper1","name":"Hyperdrive","branch":"Abilities","stage":24,"rp":750,"cost":220000000,"seconds":600,"kind":"hyper","value":1,"req":null},{"id":"hyper2","name":"Hyperdrive II","branch":"Abilities","stage":26,"rp":1125,"cost":330000000,"seconds":900,"kind":"hyper","value":2,"req":"hyper1"},{"id":"hyper3","name":"Hyperdrive III","branch":"Abilities","stage":28,"rp":1500,"cost":500000000,"seconds":1200,"kind":"hyper","value":3,"req":"hyper2"},{"id":"ultimate","name":"Unification","branch":"Automation","stage":29,"rp":1675,"cost":760000000,"seconds":1800,"kind":"all","value":0.5,"req":"multi"}];
 const ABILITIES = [
  {id:'over',name:'Overclock',icon:'⚡',values:[3,4,5],duration:15,cooldown:180},
  {id:'tap',name:'Super Tap',icon:'✦',values:[5,7,10],duration:10,cooldown:120},
  {id:'market',name:'Market Crash',icon:'↓',values:[.25,.30,.35],duration:20,cooldown:300},
- {id:'warp',name:'Time Warp',icon:'◷',values:[30,45,60],duration:0,cooldown:300},
  {id:'hyper',name:'Hyperdrive',icon:'◆',values:[2,2.5,3],duration:30,cooldown:360}
 ];
 const GENERATORS = [
@@ -1007,12 +1021,25 @@ const GENERATORS = [
  {id:'accelerator',name:'Particle Accelerator',stage:10,cost:10000000,mult:1.65,rate:.5},
  {id:'observatory',name:'Quantum Observatory',stage:20,cost:300000000,mult:1.65,rate:2}
 ];
+const ITEMS = [
+ {id:'rush60',name:'Research Speedup',mark:'1m',icon:'⏩',color:'#7dd3fc',description:'Advance the active research project by 1 minute at its current research speed. Unused time is lost.',seconds:60},
+ {id:'rush300',name:'Research Speedup',mark:'5m',icon:'⏩',color:'#c4b5fd',description:'Advance the active research project by 5 minutes at its current research speed. Unused time is lost.',seconds:300},
+ {id:'timewarp',name:'Time Warp',mark:'1m',icon:'⏳',color:'#f9d423',description:'Instantly receive 1 minute of current passive currency production. Does not advance research or RP.',seconds:60},
+ {id:'surge',name:'Production Boost',mark:'2×',icon:'⚡',color:'#86efac',description:'Double click and passive currency production for 1 minute. Additional boosts extend the duration.',seconds:60}
+];
 const nonnegative = (v, fallback=0) => Number.isFinite(v) && v>=0 ? v : fallback;
-function freshLab(credit=0) { return {rp:0,rpEarned:0,credit,done:{},claimed:{},generators:{},abilities:{},project:null,uses:0,clock:Date.now()}; }
+function freshLab(credit=0) { return {rp:0,rpEarned:0,credit,done:{},claimed:{},generators:{},abilities:{},project:null,uses:0,items:{},boostUntil:0,clock:Date.now()}; }
 function loadLab(raw) {
  const l=freshLab(nonnegative(raw.credit));
  l.rp=nonnegative(raw.rp); l.rpEarned=Math.max(l.rp,nonnegative(raw.rpEarned)); l.uses=Math.floor(nonnegative(raw.uses));
  l.clock=Math.min(Date.now(),nonnegative(raw.clock,Date.now()));
+ for(const item of ITEMS)l.items[item.id]=Math.floor(nonnegative(raw.items?.[item.id]));
+ l.boostUntil=nonnegative(raw.boostUntil);
+ // Migrate each completed legacy Time Warp level to one consumable; refund an unfinished project.
+ l.legacyWarp= ['warp1','warp2','warp3'].reduce((n,id)=>n+(raw.done?.[id]===true?1:Math.min(5,Math.floor(nonnegative(raw.done?.[id])))),0);
+ const oldWarp=[{id:'warp1',rp:250,cost:28000000},{id:'warp2',rp:400,cost:60000000},{id:'warp3',rp:700,cost:150000000}].find(t=>t.id===raw.project?.id);
+ if(oldWarp){const lv=raw.done?.[oldWarp.id]===true?1:Math.min(4,Math.floor(nonnegative(raw.done?.[oldWarp.id])));l.rp+=Math.ceil(oldWarp.rp*1.6**lv);l.legacyRefund=Math.ceil(oldWarp.cost*1.6**lv);}
+
  for(const t of TECH) {const v=raw.done?.[t.id], level=v===true?1:Math.min(5,Math.floor(nonnegative(v)));if(level>0)l.done[t.id]=level;}
  if(raw.claimed && typeof raw.claimed==='object') for(const [k,v] of Object.entries(raw.claimed)) if(v===true && /^(stage|chapter|ach|research):[\w-]+$/.test(k)) l.claimed[k]=true;
  for(const g of GENERATORS) l.generators[g.id]=Math.min(10,Math.floor(nonnegative(raw.generators?.[g.id])));
@@ -1029,8 +1056,8 @@ function grantRP(n){if(n>0&&Number.isFinite(n)){state.lab.rp+=n;state.lab.rpEarn
 // Milestone payouts are queued once, rather than granted automatically.
 function grantProgressRP(){
  let changed=false;
- for(let i=1;i<=stageIndex();i++) if(!state.lab.claimed['stage:'+i]) changed=queueNotice('stage:'+i,`Chapter ${chapterForStage(i)} · Stage ${i%10+1} unlocked: ${STAGES[i].name}`,{rp:5})||changed;
- for(let i=1;i<=3;i++) if((i<unlockedChapter()||i===3&&progressEarned()>=FINAL_GOAL)&&!state.lab.claimed['chapter:'+i]) changed=queueNotice('chapter:'+i,`Chapter ${i} complete!`,{rp:50})||changed;
+ for(let i=1;i<=stageIndex();i++) if(!state.lab.claimed['stage:'+i]) changed=queueNotice('stage:'+i,`Chapter ${chapterForStage(i)} · Stage ${i%10+1} unlocked: ${STAGES[i].name}`,{rp:5,...(i===4?{rush60:2}:i%5===0?{timewarp:1}: {})})||changed;
+ for(let i=1;i<=3;i++) if((i<unlockedChapter()||i===3&&progressEarned()>=FINAL_GOAL)&&!state.lab.claimed['chapter:'+i]) changed=queueNotice('chapter:'+i,`Chapter ${i} complete!`,{rp:50,rush300:2,timewarp:2,surge:1})||changed;
  for(const a of ACHIEVEMENTS) if(a.chapter<=unlockedChapter()&&unlockedAch[a.id]){
    const rp=state.lab.claimed['ach:'+a.id]?0:2;
    const bonus=SPECIAL_REWARDS[a.id]||{};
@@ -1054,7 +1081,7 @@ function productionFactors(at=Date.now()){
  const common=commonBoost(at);
  return {click:common*(1+researchSum('click'))*(1+rewardSum('click'))*activeValue('tap',at),auto:common*(1+researchSum('auto'))*(1+rewardSum('auto'))*activeValue('over',at)};
 }
-function commonBoost(at=Date.now()){return stageBoost()*(1+researchSum('all'))*(1+rewardSum('boost'))*activeValue('hyper',at);}
+function commonBoost(at=Date.now()){return stageBoost()*(1+researchSum('all'))*(1+rewardSum('boost'))*activeValue('hyper',at)*(state.lab.boostUntil>at?2:1);}
 function priceFactor(at=Date.now()){return (1-Math.min(.8,researchSum('discount')+rewardSum('discount')))*(1-activeValue('market',at,0));}
 function upgradeBase(u){return Number(u.desc.match(/[\d,]+/)[0].replaceAll(',',''));}
 function upgradeDescription(u){const click=u.desc.includes('per click'),base=upgradeBase(u),mult=productionFactors()[click?'click':'auto'];return '+'+fmt(base*mult,true)+' per '+(click?'click':'second');}
@@ -1082,7 +1109,7 @@ function advanceLabClock(now,earn){
  const end=Math.min(now,at+MAX_IDLE_MS,hiddenSince===null?Infinity:hiddenSince+MAX_IDLE_MS);
  for(let step=0;at<end&&step<100;step++){
    recalc(at);
-   let boundary=end;
+   let boundary=end;if(state.lab.boostUntil>at)boundary=Math.min(boundary,state.lab.boostUntil);
    for(const a of Object.values(state.lab.abilities)) if(a.until>at) boundary=Math.min(boundary,a.until);
    const project=state.lab.project, speed=researchSpeed();
    if(project) boundary=Math.min(boundary,at+Math.max(0,project.remaining)/speed*1000);
@@ -1091,7 +1118,7 @@ function advanceLabClock(now,earn){
    if(boundary<=at) boundary=Math.min(end,at+1);
    const dt=(boundary-at)/1000;
    if(earn){add67(state.autoPerSec*dt);if(labUnlocked()) grantRP(rpRate()*dt);}
-   if(project){project.remaining=Math.max(0,project.remaining-dt*speed);if(project.remaining<=.00001){state.lab.done[project.id]=project.level||1;state.lab.project=null;const tech=TECH.find(t=>t.id===project.id);if(tech&&queueNotice(`info:tech:${project.id}:${project.level||1}`,`${tech.name} · Lv.${project.level||1} completed`,{})){refreshInboxBadge();if($('inboxDialog').open)renderInbox();}}}
+   if(project){project.remaining=Math.max(0,project.remaining-dt*speed);if(project.remaining<=.00001){state.lab.done[project.id]=project.level||1;state.lab.project=null;}}
    at=boundary;
  }
  state.lab.clock=now; state.lastTick=now;
@@ -1124,9 +1151,8 @@ function buyGenerator(id){
 }
 function activateAbility(id){
  tick();const a=ABILITIES.find(a=>a.id===id),level=abilityLevel(id),now=Date.now();
- if(!a||!level||(state.lab.abilities[id]?.ready||0)>now||(id==='warp'&&state.autoPerSec<=0))return false;
+ if(!a||!level||(state.lab.abilities[id]?.ready||0)>now)return false;
  const v=abilityValue(a,level); state.lab.abilities[id]={until:now+a.duration*1000,ready:now+a.cooldown*(1-researchSum('cooldown'))*1000,value:v};state.lab.uses++;
- if(id==='warp') add67(state.autoPerSec*v);
  render();checkAchievements();saveNow();return true;
 }
 let techRefs=[], generatorRefs=[], abilityRefs=[], branchRefs=[], abilityKey='';
@@ -1142,7 +1168,7 @@ function setupLabUI(){
   function makeNode(t,list){
    const node=document.createElement('li');node.className='tree-node';list.append(node);
    const card=document.createElement('article');card.className='lab-card';card.innerHTML=`<h3>${t.name}</h3><div class="tree-level"></div><div class="level-pips" aria-hidden="true">${'<i></i>'.repeat(5)}</div><p class="tree-current" hidden></p><p class="tree-effect"></p><p class="tree-effect-label" hidden></p><p class="tree-timing" hidden></p><p class="tree-prereq">${t.req?'Requires '+TECH.find(x=>x.id===t.req).name+' Lv.1 · ':''}Ch. ${Math.floor(t.stage/10)+1}, Stage ${t.stage%10+1}</p><p class="tree-cost"></p><button class="lab-action" type="button"></button>`;
-   if(ABILITIES.some(a=>a.id===t.kind))card.classList.add('visual-ability');
+   card.classList.add('visual-ability');
    node.append(card);const btn=card.querySelector('button');btn.onclick=()=>startResearch(t.id);
    techRefs.push({t,node,card,btn,levelEl:card.querySelector('.tree-level'),pips:card.querySelectorAll('.level-pips i'),effect:card.querySelector('.tree-effect'),cost:card.querySelector('.tree-cost'),prereq:card.querySelector('.tree-prereq')});
    const children=nodes.filter(x=>x.req===t.id);if(children.length){const childList=document.createElement('ul');childList.className='tree-list';node.append(childList);for(const child of children)makeNode(child,childList);}
@@ -1159,6 +1185,7 @@ function currencyPlural(){return preferences.style==='cookie'?'cookies':'67s';}
 function themeText(text){return preferences.style==='cookie'?text.replace(/\b67s\b/g,'cookies').replace(/\bthe 67\b/g,'the cookie').replace(/\b67\b(?!\s+(?:levels|total upgrade))/g,'Cookie'):text;}
 function setText(el,value){if(el.textContent!==value)el.textContent=value;}
 function refreshLabUI(){
+ refreshItems();
  const unlocked=labUnlocked(),l=state.lab,now=Date.now();$('labBtn').hidden=!unlocked;$('rpLine').hidden=!unlocked;$('labUnlockHint').hidden=unlocked;
  setText($('rpLine'),`${fmt(l.rp,true)} RP · +${fmt(rpRate(),true)}/sec`);
  let count=0;
@@ -1185,7 +1212,11 @@ function refreshLabUI(){
    setText(effect,level===5?(now||after):now&&now!==after?`${now} → ${after}`:after);
    setText(effectLabel,({tap:'Click power',over:'Passive income',market:'Upgrade discount',warp:'Instant passive income',hyper:'All production'})[a.id]);
    setText(timing,`${a.duration?durationText(a.duration)+' · ':''}Cooldown: ${durationText(a.cooldown*(1-researchSum('cooldown')))}`);
-  }else {current.hidden=!level||level===5;if(!current.hidden)setText(current,'Current: '+researchEffect(t,level));setText(effect,(level===5?'Max: ':level?'Next: ':'')+researchEffect(t,next));}
+  }else {
+   const val=lv=>`${['discount','cooldown'].includes(t.kind)?'−':'+'}${Number((t.value*(1+.25*(lv-1))*100).toFixed(2))}%`;
+   setText(effect,level===5?val(level):level?`${val(level)} → ${val(next)}`:val(next));
+   effectLabel.hidden=false;setText(effectLabel,({click:'Click power',auto:'Passive income',all:'All production',discount:'Upgrade cost',cooldown:'Ability cooldown',research_speed:'Research speed'})[t.kind]);
+  }
   setText(cost,level===5?'Max level':`${fullNumber(d.rp)} RP · ${fmt(d.cost,true)} ${currencyPlural()} · ${durationText(d.seconds/researchSpeed())}`);
   let label=level?'Upgrade':'Research',enabled=true,status='ready';
   if(level===5){label='MAX';enabled=false;status='max';}
@@ -1211,20 +1242,20 @@ const state = {
     { id: 'power',    name: 'Finger Strength', desc: '+1 per click',    baseCost: 10,    costMult: 1.12, level: 0, maxLevel: Infinity },
     { id: 'auto',     name: 'Auto-Clicker',    desc: '+1 per second',   baseCost: 25,    costMult: 1.15, level: 0, maxLevel: Infinity },
     { id: 'mega',     name: 'Mega 67',         desc: '+5 per click',    baseCost: 60,    costMult: 1.18, level: 0, maxLevel: Infinity },
-    { id: 'turbo',    name: 'Turbo Auto-Clicker',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0, maxLevel: Infinity },
-    { id: 'industry', name: '67 Workshop',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0, maxLevel: Infinity },
-    { id: 'empire',   name: '67 Production Plant',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0, maxLevel: Infinity },
+    { id: 'turbo',    name: 'Turbo Bot',       desc: '+5 per second',   baseCost: 150,   costMult: 1.20, level: 0, maxLevel: Infinity },
+    { id: 'industry', name: 'Workshop',     desc: '+20 per second',  baseCost: 800,   costMult: 1.22, level: 0, maxLevel: Infinity },
+    { id: 'empire',   name: 'Foundry',       desc: '+100 per second', baseCost: 5000,  costMult: 1.25, level: 0, maxLevel: Infinity },
     { id: 'quantum',  name: 'Quantum Tap',     desc: '+10 per click',   baseCost: 5000, costMult: 1.27, level: 0, maxLevel: Infinity },
     { id: 'factory',  name: '67 Factory',      desc: '+500 per second', baseCost: 50000, costMult: 1.28, level: 0, maxLevel: Infinity },
     { id: 'overlord', name: '67 Overlord',     desc: '+40 per click',   baseCost: 50000, costMult: 1.30, level: 0, maxLevel: Infinity },
-    { id: 'singularity', name: 'Singularity Reactor', desc: '+2,500 per second', baseCost: 1000000, costMult: 1.32, level: 0, maxLevel: Infinity },
-    { id: 'neutron', name: 'Neutron Generator', desc: '+50,000 per second', baseCost: 25000000, costMult: 1.34, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'dimension', name: 'Dimensional Amplifier', desc: '+1,000 per click', baseCost: 9000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'multiverse', name: 'Multiverse Foundry', desc: '+100,000 per second', baseCost: 85000000, costMult: 1.38, level: 0, maxLevel: Infinity, chapter: 2 },
-    { id: 'infinity', name: 'Infinity Amplifier', desc: '+2,000 per click', baseCost: 30000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'singularity', name: 'Singularity', desc: '+2,500 per second', baseCost: 1000000, costMult: 1.32, level: 0, maxLevel: Infinity },
+    { id: 'neutron', name: 'Neutron Core', desc: '+50,000 per second', baseCost: 25000000, costMult: 1.34, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'dimension', name: 'Phase Shift', desc: '+1,000 per click', baseCost: 9000000, costMult: 1.36, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'multiverse', name: 'Multiverse', desc: '+100,000 per second', baseCost: 85000000, costMult: 1.38, level: 0, maxLevel: Infinity, chapter: 2 },
+    { id: 'infinity', name: 'Infinity Core', desc: '+2,000 per click', baseCost: 30000000, costMult: 1.40, level: 0, maxLevel: Infinity, chapter: 2 },
     { id: 'stellar', name: 'Stellar Reactor', desc: '+500,000 per second', baseCost: 500000000, costMult: 1.42, level: 0, maxLevel: Infinity, chapter: 3 },
     { id: 'void', name: 'Void Engine', desc: '+1,200,000 per second', baseCost: 900000000, costMult: 1.44, level: 0, maxLevel: Infinity, chapter: 3 },
-    { id: 'nexus', name: 'Reality Nexus', desc: '+2,500 per click', baseCost: 700000000, costMult: 1.46, level: 0, maxLevel: Infinity, chapter: 3 },
+    { id: 'nexus', name: 'Reality Nexus', desc: '+50,000 per click', baseCost: 700000000, costMult: 1.46, level: 0, maxLevel: Infinity, chapter: 3 },
     { id: 'eternal', name: 'Eternal Forge', desc: '+3,000,000 per second', baseCost: 2200000000, costMult: 1.48, level: 0, maxLevel: Infinity, chapter: 3 },
   ],
   autoPerSec: 0,
@@ -1276,10 +1307,11 @@ if (saved) {
       else state.totalEarned = state.score; // migrate older saves into the stage system
       if (data.hasReset === true) state.hasReset = true;
       state.lab = data.lab ? loadLab(data.lab) : freshLab(state.totalEarned);
+      if(state.lab.legacyRefund){state.score+=state.lab.legacyRefund;delete state.lab.legacyRefund;}
       if(data.inbox && typeof data.inbox==='object' && !Array.isArray(data.inbox)) {
         for(const [id,n] of Object.entries(data.inbox)) if(/^[\w:-]+$/.test(id)&&n&&typeof n.message==='string') {
           const reward=n.reward||{};
-          state.inbox[id]={message:n.message,reward:{rp:nonnegative(reward.rp),boost:nonnegative(reward.boost),click:nonnegative(reward.click),auto:nonnegative(reward.auto),speed:nonnegative(reward.speed),discount:nonnegative(reward.discount)},read:n.read===true,claimed:n.claimed===true,at:nonnegative(n.at)};
+          state.inbox[id]={message:n.message,reward:{rp:nonnegative(reward.rp),boost:nonnegative(reward.boost),click:nonnegative(reward.click),auto:nonnegative(reward.auto),speed:nonnegative(reward.speed),discount:nonnegative(reward.discount),...Object.fromEntries(ITEMS.map(item=>[item.id,Math.floor(nonnegative(reward[item.id]))]))},read:n.read===true,claimed:n.claimed===true,at:nonnegative(n.at)};
         }
       }
 
@@ -1521,76 +1553,76 @@ const upgradeLevel = (s, id) => { const u = s.upgrades.find(x => x.id === id); r
 const lifetime = s => s.totalEarned;
 const SPECIAL_REWARDS = {
  clicks_10000:{click:.03},clicks_50000:{click:.05},earned_25m:{boost:.02},c2_finish:{boost:.03},c3_earned185b:{boost:.05},
- lab_2_research_12:{speed:.05},lab_3_research_20:{speed:.05},c3_collection:{discount:.02},
- hidden_67_one:{click:.02},hidden_67_total:{boost:.01},hidden_balanced:{auto:.02},hidden_combo:{speed:.03}
+ lab_1_research_1:{rush60:2},lab_2_research_8:{rush300:2},lab_2_research_12:{rush300:3},lab_3_research_20:{rush300:5},c3_collection:{discount:.02},lab_3_research_30:{timewarp:5,surge:3},
+ hidden_67_one:{click:.02},hidden_67_total:{timewarp:2},hidden_balanced:{surge:2},hidden_combo:{rush300:2},c2_sec_10m:{timewarp:3},c3_sec10m:{surge:3}
 };
 const ACHIEVEMENTS = [
   {id:'hidden_67_one',chapter:1,hidden:true,icon:'✦',name:'Lucky Specialist',desc:'Purchase 67 levels of any single upgrade.',progress:s=>({current:Math.max(...s.upgrades.map(u=>u.level)),target:67})},
   {id:'hidden_67_total',chapter:1,hidden:true,icon:'✦',name:'Lucky Collector',desc:'Purchase 67 total upgrade levels.',progress:s=>({current:sumUpgradeLevels(s),target:67})},
   {id:'hidden_balanced',chapter:1,hidden:true,icon:'✦',name:'Triple Ten',desc:'Own at least 10 levels each of Finger Strength, Auto-Clicker and Mega 67.',progress:s=>({current:['power','auto','mega'].filter(id=>upgradeLevel(s,id)>=10).length,target:3})},
-  {id:'hidden_combo',chapter:2,hidden:true,icon:'✦',name:'Combined Powers',desc:'Have two temporary abilities active at the same time.',progress:s=>({current:Object.values(s.lab.abilities).filter(a=>a.until>Date.now()).length,target:2})},
+  {id:'hidden_combo',chapter:2,hidden:true,icon:'✦',name:'Convergence',desc:'Have two temporary abilities active at the same time.',progress:s=>({current:Object.values(s.lab.abilities).filter(a=>a.until>Date.now()).length,target:2})},
   // Chapter 1 — grouped by type, each progression is low to high.
   { id:'first_click', chapter:1, group:'clicks', icon:'👆', name:'First Tap', desc:'Click the 67 for the first time.', progress:s=>({current:Math.min(s.clickCount,1),target:1}) },
   { id:'clicks_100', chapter:1, group:'clicks', icon:'💯', name:'Century Clicker', desc:'Click 100 times.', progress:s=>({current:Math.min(s.clickCount,100),target:100}) },
   { id:'clicks_1000', chapter:1, group:'clicks', icon:'🔥', name:'Thousand Taps', desc:'Click 1,000 times.', progress:s=>({current:Math.min(s.clickCount,1000),target:1000}) },
   { id:'clicks_10000', chapter:2, group:'clicks', icon:'🖱️', name:'Click Machine', desc:'Click 10,000 times.', progress:s=>({current:Math.min(s.clickCount,10000),target:10000}) },
-  { id:'score_100', chapter:1, group:'wealth', icon:'✨', name:'First Savings', desc:'Hold 100 67s at once.', progress:s=>({current:Math.min(s.score,100),target:100}) },
+  { id:'score_100', chapter:1, group:'wealth', icon:'✨', name:'Nest Egg', desc:'Hold 100 67s at once.', progress:s=>({current:Math.min(s.score,100),target:100}) },
   { id:'score_1000', chapter:1, group:'wealth', icon:'💎', name:'Four Figures', desc:'Hold 1,000 67s at once.', progress:s=>({current:Math.min(s.score,1000),target:1000}) },
   { id:'score_10000', chapter:1, group:'wealth', icon:'👑', name:'Five Figures', desc:'Hold 10,000 67s at once.', progress:s=>({current:Math.min(s.score,10000),target:10000}) },
   { id:'score_1m', chapter:1, group:'wealth', icon:'🌟', name:'Millionaire', desc:'Hold 1,000,000 67s at once.', progress:s=>({current:Math.min(s.score,1000000),target:1000000}) },
-  { id:'earned_100k', chapter:1, group:'lifetime', icon:'🪙', name:'Six-Figure Earnings', desc:'Earn 100,000 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000),target:100000}) },
-  { id:'earned_1m', chapter:1, group:'lifetime', icon:'🏦', name:'Million Earned', desc:'Earn 1 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),1000000),target:1000000}) },
-  { id:'earned_25m', chapter:1, group:'lifetime', icon:'🏁', name:'Chapter One Complete', desc:'Complete Chapter 1 (50 million progress 67s).', progress:s=>({current:Math.min(progressEarned(),STAGES[10].need),target:STAGES[10].need}) },
+  { id:'earned_100k', chapter:1, group:'lifetime', icon:'🪙', name:'Prosperity', desc:'Earn 100,000 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000),target:100000}) },
+  { id:'earned_1m', chapter:1, group:'lifetime', icon:'🏦', name:'Windfall', desc:'Earn 1 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),1000000),target:1000000}) },
+  { id:'earned_25m', chapter:1, group:'lifetime', icon:'🏁', name:'Graduation', desc:'Complete Chapter 1 (50 million progress 67s).', progress:s=>({current:Math.min(progressEarned(),STAGES[10].need),target:STAGES[10].need}) },
   { id:'auto_income', chapter:1, group:'production', icon:'⚙️', name:'Hands-Free', desc:'Reach at least +1 per second.', progress:s=>({current:s.autoPerSec>0?1:0,target:1}) },
   { id:'per_sec_10', chapter:1, group:'production', icon:'🌊', name:'Steady Stream', desc:'Reach +10 per second.', progress:s=>({current:Math.min(s.autoPerSec,10),target:10}) },
   { id:'per_sec_100', chapter:1, group:'production', icon:'🌪️', name:'Production Line', desc:'Reach +100 per second.', progress:s=>({current:Math.min(s.autoPerSec,100),target:100}) },
-  { id:'per_sec_500', chapter:1, group:'production', icon:'🚀', name:'Rapid Production', desc:'Reach +500 per second.', progress:s=>({current:Math.min(s.autoPerSec,500),target:500}) },
-  { id:'click_power_10', chapter:1, group:'click_power', icon:'💪', name:'Powerful Tap', desc:'Reach +10 per click.', progress:s=>({current:Math.min(s.clickPower,10),target:10}) },
+  { id:'per_sec_500', chapter:1, group:'production', icon:'🚀', name:'Momentum', desc:'Reach +500 per second.', progress:s=>({current:Math.min(s.autoPerSec,500),target:500}) },
+  { id:'click_power_10', chapter:1, group:'click_power', icon:'💪', name:'Strongarm', desc:'Reach +10 per click.', progress:s=>({current:Math.min(s.clickPower,10),target:10}) },
   { id:'power_50', chapter:1, group:'click_power', icon:'✊', name:'Heavy Hitter', desc:'Reach +50 per click.', progress:s=>({current:Math.min(s.clickPower,50),target:50}) },
   { id:'first_upgrade', chapter:1, group:'upgrades', icon:'🛒', name:'First Purchase', desc:'Buy your first upgrade.', progress:s=>({current:s.upgrades.some(u=>u.level>0)?1:0,target:1}) },
   { id:'upgrades_10', chapter:1, group:'upgrades', icon:'📈', name:'Investor', desc:'Purchase 10 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),10),target:10}) },
-  { id:'upgrades_50', chapter:1, group:'upgrades', icon:'🏗️', name:'Major Investor', desc:'Purchase 50 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),50),target:50}) },
-  { id:'all_types', chapter:1, group:'collection', icon:'🏆', name:'Starter Collection', desc:'Own every original upgrade type.', progress:s=>({current:FULL_SET_UPGRADE_IDS.filter(id=>upgradeLevel(s,id)>0 || id==='power').length,target:FULL_SET_UPGRADE_IDS.length}) },
+  { id:'upgrades_50', chapter:1, group:'upgrades', icon:'🏗️', name:'Investor', desc:'Purchase 50 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),50),target:50}) },
+  { id:'all_types', chapter:1, group:'collection', icon:'🏆', name:'Toolkit', desc:'Own every original upgrade type.', progress:s=>({current:FULL_SET_UPGRADE_IDS.filter(id=>upgradeLevel(s,id)>0 || id==='power').length,target:FULL_SET_UPGRADE_IDS.length}) },
   // Chapter 2 — longer milestones and its own achievement collection.
   { id:'c2_unlock', chapter:2, group:'chapter', icon:'🌌', name:'New Frontier', desc:'Unlock Chapter 2.', progress:s=>({current:chapter2Unlocked()?1:0,target:1}) },
-  { id:'c2_stage3', chapter:2, group:'chapter', icon:'🪐', name:'Exploring the Frontier', desc:'Reach Chapter 2 Stage 3.', progress:s=>({current:Math.min(Math.max(0,stageIndex()-11),1),target:1}) },
+  { id:'c2_stage3', chapter:2, group:'chapter', icon:'🪐', name:'Trailblazer', desc:'Reach Chapter 2 Stage 3.', progress:s=>({current:Math.min(Math.max(0,stageIndex()-11),1),target:1}) },
   { id:'c2_stage5', chapter:2, group:'chapter', icon:'🌠', name:'Halfway Through', desc:'Reach Chapter 2 Stage 5.', progress:s=>({current:Math.min(Math.max(0,stageIndex()-13),1),target:1}) },
-  { id:'c2_finish', chapter:2, group:'chapter', icon:'♾️', name:'Chapter Two Complete', desc:'Complete all 10 stages of Chapter 2.', progress:s=>({current:unlockedChapter()>=3?1:0,target:1}) },
-  { id:'c2_earned_100m', chapter:2, group:'lifetime', icon:'💰', name:'Hundred Million Club', desc:'Earn 100 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000000),target:100000000}) },
-  { id:'c2_earned_250m', chapter:2, group:'lifetime', icon:'🌐', name:'Quarter-Billion Club', desc:'Earn 250 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),250000000),target:250000000}) },
+  { id:'c2_finish', chapter:2, group:'chapter', icon:'♾️', name:'Ascension', desc:'Complete all 10 stages of Chapter 2.', progress:s=>({current:unlockedChapter()>=3?1:0,target:1}) },
+  { id:'c2_earned_100m', chapter:2, group:'lifetime', icon:'💰', name:'Centimillionaire', desc:'Earn 100 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),100000000),target:100000000}) },
+  { id:'c2_earned_250m', chapter:2, group:'lifetime', icon:'🌐', name:'Magnate', desc:'Earn 250 million 67s in total.', progress:s=>({current:Math.min(lifetime(s),250000000),target:250000000}) },
   { id:'c2_earned_1b', chapter:2, group:'lifetime', icon:'🏛️', name:'Billionaire', desc:'Earn 1 billion 67s in total.', progress:s=>({current:Math.min(lifetime(s),1000000000),target:1000000000}) },
   { id:'clicks_50000', chapter:3, group:'clicks', icon:'⚡', name:'Relentless', desc:'Click 50,000 times.', progress:s=>({current:Math.min(s.clickCount,50000),target:50000}) },
   { id:'c2_power_100k', chapter:2, group:'click_power', icon:'☄️', name:'Power Surge', desc:'Reach +10,000 per click.', progress:s=>({current:Math.min(s.clickPower,10000),target:10000}) },
-  { id:'c2_power_1m', chapter:2, group:'click_power', icon:'✨', name:'Amplified Touch', desc:'Reach +100,000 per click.', progress:s=>({current:Math.min(s.clickPower,100000),target:100000}) },
-  { id:'c2_sec_1m', chapter:2, group:'production', icon:'⚛️', name:'Industrial Scale', desc:'Reach +500,000 per second.', progress:s=>({current:Math.min(s.autoPerSec,500000),target:500000}) },
-  { id:'c2_sec_10m', chapter:2, group:'production', icon:'🌌', name:'Million per Second', desc:'Reach +1 million per second.', progress:s=>({current:Math.min(s.autoPerSec,1000000),target:1000000}) },
+  { id:'c2_power_1m', chapter:2, group:'click_power', icon:'✨', name:'High Voltage', desc:'Reach +100,000 per click.', progress:s=>({current:Math.min(s.clickPower,100000),target:100000}) },
+  { id:'c2_sec_1m', chapter:2, group:'production', icon:'⚛️', name:'Industry', desc:'Reach +500,000 per second.', progress:s=>({current:Math.min(s.autoPerSec,500000),target:500000}) },
+  { id:'c2_sec_10m', chapter:2, group:'production', icon:'🌌', name:'Afterburner', desc:'Reach +1 million per second.', progress:s=>({current:Math.min(s.autoPerSec,1000000),target:1000000}) },
   { id:'c2_upgrades_100', chapter:2, group:'upgrades', icon:'🧰', name:'Master Investor', desc:'Purchase 100 upgrade levels.', progress:s=>({current:Math.min(sumUpgradeLevels(s),100),target:100}) },
-  { id:'c2_new_upgrades', chapter:2, group:'collection', icon:'🔭', name:'Frontier Collection', desc:'Own all four Chapter 2 upgrades.', progress:s=>({current:['neutron','dimension','multiverse','infinity'].filter(id=>upgradeLevel(s,id)>0).length,target:4}) },
+  { id:'c2_new_upgrades', chapter:2, group:'collection', icon:'🔭', name:'Explorer', desc:'Own all four Chapter 2 upgrades.', progress:s=>({current:['neutron','dimension','multiverse','infinity'].filter(id=>upgradeLevel(s,id)>0).length,target:4}) },
   { id:'c3_unlock', chapter:3, group:'chapter', icon:'✦', name:'Final Frontier', desc:'Unlock Chapter 3.', progress:s=>({current:Math.min(unlockedChapter()>=3?1:0,1),target:1}) },
-  { id:'c3_stage5', chapter:3, group:'chapter', icon:'✦', name:'Deep into the Cosmos', desc:'Reach Chapter 3 Stage 5.', progress:s=>({current:Math.min(stageIndex()>=24?1:0,1),target:1}) },
-  { id:'c3_finish', chapter:3, group:'chapter', icon:'✦', name:'Chapter Three Complete', desc:'Complete Chapter 3.', progress:s=>({current:Math.min(progressEarned()>=FINAL_GOAL?1:0,1),target:1}) },
-  { id:'c3_earned500m', chapter:3, group:'lifetime', icon:'✦', name:'Half a Billion', desc:'Earn 500 million 67s.', progress:s=>({current:Math.min(s.totalEarned,500000000),target:500000000}) },
-  { id:'c3_earned1b', chapter:3, group:'lifetime', icon:'✦', name:'Billion Earned', desc:'Earn 1 billion 67s.', progress:s=>({current:Math.min(s.totalEarned,1000000000),target:1000000000}) },
+  { id:'c3_stage5', chapter:3, group:'chapter', icon:'✦', name:'Deep Space', desc:'Reach Chapter 3 Stage 5.', progress:s=>({current:Math.min(stageIndex()>=24?1:0,1),target:1}) },
+  { id:'c3_finish', chapter:3, group:'chapter', icon:'✦', name:'Completion', desc:'Complete Chapter 3.', progress:s=>({current:Math.min(progressEarned()>=FINAL_GOAL?1:0,1),target:1}) },
+  { id:'c3_earned500m', chapter:3, group:'lifetime', icon:'✦', name:'Halfway', desc:'Earn 500 million 67s.', progress:s=>({current:Math.min(s.totalEarned,500000000),target:500000000}) },
+  { id:'c3_earned1b', chapter:3, group:'lifetime', icon:'✦', name:'Fortune', desc:'Earn 1 billion 67s.', progress:s=>({current:Math.min(s.totalEarned,1000000000),target:1000000000}) },
   { id:'c3_earned185b', chapter:3, group:'lifetime', icon:'✦', name:'Transcendence', desc:'Complete Chapter 3 (3.7 billion progress 67s).', progress:s=>({current:Math.min(progressEarned(),FINAL_GOAL),target:FINAL_GOAL}) },
-  { id:'c3_sec2m', chapter:3, group:'production', icon:'✦', name:'Stellar Production', desc:'Reach +2 million per second.', progress:s=>({current:Math.min(s.autoPerSec,2000000),target:2000000}) },
-  { id:'c3_sec10m', chapter:3, group:'production', icon:'✦', name:'Production Powerhouse', desc:'Reach +10 million per second.', progress:s=>({current:Math.min(s.autoPerSec,10000000),target:10000000}) },
+  { id:'c3_sec2m', chapter:3, group:'production', icon:'✦', name:'Star Power', desc:'Reach +2 million per second.', progress:s=>({current:Math.min(s.autoPerSec,2000000),target:2000000}) },
+  { id:'c3_sec10m', chapter:3, group:'production', icon:'✦', name:'Juggernaut', desc:'Reach +10 million per second.', progress:s=>({current:Math.min(s.autoPerSec,10000000),target:10000000}) },
   { id:'c3_power20k', chapter:3, group:'click_power', icon:'✦', name:'Reality Breaker', desc:'Reach +20,000 per click.', progress:s=>({current:Math.min(s.clickPower,20000),target:20000}) },
-  { id:'c3_upgrades200', chapter:3, group:'upgrades', icon:'✦', name:'Industrial Titan', desc:'Purchase 200 upgrade levels.', progress:s=>({current:Math.min(s.upgrades.reduce((n,u)=>n+u.level,0),200),target:200}) },
-  { id:'c3_collection', chapter:3, group:'collection', icon:'✦', name:'Complete Collection', desc:'Own all four Chapter 3 upgrades.', progress:s=>({current:Math.min(['stellar','void','nexus','eternal'].filter(id=>upgradeLevel(s,id)>0).length,4),target:4}) },
+  { id:'c3_upgrades200', chapter:3, group:'upgrades', icon:'✦', name:'Titan', desc:'Purchase 200 upgrade levels.', progress:s=>({current:Math.min(s.upgrades.reduce((n,u)=>n+u.level,0),200),target:200}) },
+  { id:'c3_collection', chapter:3, group:'collection', icon:'✦', name:'Arsenal', desc:'Own all four Chapter 3 upgrades.', progress:s=>({current:Math.min(['stellar','void','nexus','eternal'].filter(id=>upgradeLevel(s,id)>0).length,4),target:4}) },
   {id:'lab_1_research_1',chapter:1,group:'lab_research',icon:'⚗',name:'First Discovery',desc:'Complete your first technology.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,1),target:1})},
-  {id:'lab_1_research_3',chapter:1,group:'lab_research',icon:'⚗',name:'Laboratory Apprentice',desc:'Complete 3 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,3),target:3})},
-  {id:'lab_1_rp_50',chapter:1,group:'lab_rp',icon:'⚗',name:'First Research Fund',desc:'Earn 50 Research Points in total.',progress:s=>({current:Math.min(s.lab.rpEarned,50),target:50})},
+  {id:'lab_1_research_3',chapter:1,group:'lab_research',icon:'⚗',name:'Apprentice',desc:'Complete 3 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,3),target:3})},
+  {id:'lab_1_rp_50',chapter:1,group:'lab_rp',icon:'⚗',name:'Seed Funding',desc:'Earn 50 Research Points in total.',progress:s=>({current:Math.min(s.lab.rpEarned,50),target:50})},
   {id:'lab_1_generators_1',chapter:1,group:'lab_generators',icon:'⚗',name:'First Generator',desc:'Purchase your first generator level.',progress:s=>({current:Math.min(generatorCount(),1),target:1})},
   {id:'lab_1_uses_1',chapter:1,group:'lab_uses',icon:'⚗',name:'First Ability',desc:'Activate an ability once.',progress:s=>({current:Math.min(s.lab.uses,1),target:1})},
-  {id:'lab_2_research_8',chapter:2,group:'lab_research',icon:'⚗',name:'Research Specialist',desc:'Complete 8 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,8),target:8})},
+  {id:'lab_2_research_8',chapter:2,group:'lab_research',icon:'⚗',name:'Scholar',desc:'Complete 8 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,8),target:8})},
   {id:'lab_2_research_12',chapter:2,group:'lab_research',icon:'⚗',name:'Lead Scientist',desc:'Complete 12 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,12),target:12})},
   {id:'lab_2_rp_500',chapter:2,group:'lab_rp',icon:'⚗',name:'Research Funding',desc:'Earn 500 Research Points in total.',progress:s=>({current:Math.min(s.lab.rpEarned,500),target:500})},
   {id:'lab_2_generators_8',chapter:2,group:'lab_generators',icon:'⚗',name:'Generator Network',desc:'Purchase 8 generator levels.',progress:s=>({current:Math.min(generatorCount(),8),target:8})},
   {id:'lab_2_uses_15',chapter:2,group:'lab_uses',icon:'⚗',name:'Ability Specialist',desc:'Activate abilities 15 times.',progress:s=>({current:Math.min(s.lab.uses,15),target:15})},
   {id:'lab_3_research_20',chapter:3,group:'lab_research',icon:'⚗',name:'Science Master',desc:'Complete 20 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,20),target:20})},
-  {id:'lab_3_research_30',chapter:3,group:'lab_research',icon:'⚗',name:'Technology Mastery',desc:'Complete 30 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,30),target:30})},
-  {id:'lab_3_rp_2500',chapter:3,group:'lab_rp',icon:'⚗',name:'Research Benefactor',desc:'Earn 2,500 Research Points in total.',progress:s=>({current:Math.min(s.lab.rpEarned,2500),target:2500})},
-  {id:'lab_3_generators_20',chapter:3,group:'lab_generators',icon:'⚗',name:'Research Infrastructure',desc:'Purchase 20 generator levels.',progress:s=>({current:Math.min(generatorCount(),20),target:20})},
+  {id:'lab_3_research_30',chapter:3,group:'lab_research',icon:'⚗',name:'Polymath',desc:'Complete all 27 research technologies.',progress:s=>({current:Math.min(Object.keys(s.lab.done).length,27),target:27})},
+  {id:'lab_3_rp_2500',chapter:3,group:'lab_rp',icon:'⚗',name:'Patron',desc:'Earn 2,500 Research Points in total.',progress:s=>({current:Math.min(s.lab.rpEarned,2500),target:2500})},
+  {id:'lab_3_generators_20',chapter:3,group:'lab_generators',icon:'⚗',name:'Power Grid',desc:'Purchase 20 generator levels.',progress:s=>({current:Math.min(generatorCount(),20),target:20})},
   {id:'lab_3_uses_40',chapter:3,group:'lab_uses',icon:'⚗',name:'Ability Master',desc:'Activate abilities 40 times.',progress:s=>({current:Math.min(s.lab.uses,40),target:40})},
 ];
 
@@ -1747,6 +1779,8 @@ function renderAchievements() {
 
     const current = ordered[idx];
     const isUnlocked = !!unlockedAch[current.id];
+    const actualReward=state.inbox['ach:'+current.id]?.reward;
+    const shownReward=actualReward?Object.fromEntries(Object.entries(actualReward).filter(([k,v])=>k!=='rp'&&v>0)):SPECIAL_REWARDS[current.id];
 
     const div = document.createElement('div');
     div.className = 'ach ' + (isUnlocked ? 'unlocked' : 'locked');
@@ -1784,7 +1818,7 @@ function renderAchievements() {
         <div class="info">
           <div class="name">${themeText(current.name)}</div>
           <div class="desc">${themeText(current.desc)}</div>
-          ${SPECIAL_REWARDS[current.id]?`<div class="ach-reward">${rewardText(SPECIAL_REWARDS[current.id])}${isUnlocked?state.inbox['ach:'+current.id]?.claimed?' · Claimed':' · Claim in notifications':' reward'}</div>`:''}
+          ${shownReward&&Object.values(shownReward).some(v=>v>0)?`<div class="ach-reward">${rewardText(shownReward)}${isUnlocked?state.inbox['ach:'+current.id]?.claimed?' · Claimed':' · Claim in notifications':' reward'}</div>`:''}
         </div>
         ${flipHtml}
       </div>
@@ -2096,7 +2130,7 @@ $('settingsDialog').addEventListener('click',e=>{if(e.target===$('settingsDialog
 const inboxHeldDots=new Set();
 function rewardSum(kind){return Object.values(state.inbox).reduce((n,x)=>n+(x.claimed?(x.reward[kind]||0):0),0);}
 function hasReward(n){return Object.values(n.reward).some(v=>v>0);}
-function rewardText(r){const items=[];if(r.rp)items.push(`+${r.rp} RP`);for(const [key,label] of [['boost','production'],['click','click power'],['auto','passive income'],['speed','research speed'],['discount','upgrade discount']])if(r[key])items.push(`+${Number((r[key]*100).toFixed(2))}% ${label}`);return items.join(' · ');}
+function rewardText(r){const items=[];for(const item of ITEMS)if(r[item.id])items.push(`${r[item.id]}× ${item.name}${item.id.startsWith('rush')?' ('+item.mark+')':''}`);if(r.rp)items.push(`+${r.rp} RP`);for(const [key,label] of [['boost','production'],['click','click power'],['auto','passive income'],['speed','research speed'],['discount','upgrade discount']])if(r[key])items.push(`+${Number((r[key]*100).toFixed(2))}% ${label}`);return items.join(' · ');}
 function queueNotice(id,message,reward){
  if(Object.hasOwn(state.inbox,id))return false;
  const n={message,reward,read:false,claimed:false,at:Date.now()};state.inbox[id]=n;
@@ -2123,6 +2157,7 @@ function claimNotice(id){
  const n=state.inbox[id];if(!n||n.claimed||!hasReward(n))return;
  tick();n.claimed=true;n.read=true;inboxHeldDots.delete(id);
  if(n.reward.rp)grantRP(n.reward.rp);
+ for(const item of ITEMS)if(n.reward[item.id])state.lab.items[item.id]=(state.lab.items[item.id]||0)+n.reward[item.id];
  if(/^(stage|chapter|ach|research):/.test(id))state.lab.claimed[id]=true;
  saveNow();render();checkAchievements();renderAchievements();refreshStats();renderInbox();
 }
@@ -2152,6 +2187,30 @@ function migrateNoticeNames(){
  }
 }
 
+let selectedItem='rush60',bagRefs=[];
+function itemCount(id){return state.lab.items[id]||0;}
+function canUseItem(id){return itemCount(id)>0&&(id.startsWith('rush')?!!state.lab.project:id==='timewarp'?state.autoPerSec>0:true);}
+function refreshItems(){
+ const left=(state.lab.boostUntil-Date.now())/1000;$('boostStatus').hidden=left<=0;setText($('boostStatus'),left>0?'2× production · '+durationText(left):'');
+ for(const id of ['rush60','rush300']){const btn=$(id+'Use'),item=ITEMS.find(i=>i.id===id);btn.disabled=!canUseItem(id);setText(btn,`⏩ ${item.mark} (${itemCount(id)})`);btn.title=item.description;btn.setAttribute('aria-label',`Use ${item.mark} research speedup, ${itemCount(id)} available`);}
+ if(!$('bagDialog').open)return;
+ for(const {item,btn,count} of bagRefs){setText(count,String(itemCount(item.id)));btn.dataset.empty=String(!itemCount(item.id));btn.setAttribute('aria-pressed',String(selectedItem===item.id));btn.setAttribute('aria-label',`${item.name} ${item.mark}, ${itemCount(item.id)} available`);}
+ const item=ITEMS.find(i=>i.id===selectedItem);setText($('bagItemName'),item.name+' · '+item.mark);setText($('bagDescription'),themeText(item.description));const btn=$('bagUse');btn.disabled=!canUseItem(item.id);setText(btn,!itemCount(item.id)?'None available':item.id.startsWith('rush')&&!state.lab.project?'Start research first':item.id==='timewarp'&&state.autoPerSec<=0?'Need passive income':'Use 1');
+}
+function useItem(id){
+ tick();const item=ITEMS.find(i=>i.id===id);if(!item||!canUseItem(id))return false;
+ state.lab.items[id]--;
+ if(id.startsWith('rush')){const project=state.lab.project;project.remaining=Math.max(0,project.remaining-item.seconds*researchSpeed());if(project.remaining<=.00001){state.lab.done[project.id]=project.level||1;state.lab.project=null;}}
+ else if(id==='timewarp')add67(state.autoPerSec*item.seconds);
+ else if(id==='surge')state.lab.boostUntil=Math.max(Date.now(),state.lab.boostUntil)+item.seconds*1000;
+ render();checkAchievements();refreshAchievementProgress();refreshStats();refreshItems();saveNow();return true;
+}
+function setupBag(){
+ for(const item of ITEMS){const btn=document.createElement('button');btn.type='button';btn.className='item-tile';btn.style.setProperty('--item-color',item.color);btn.title=item.description;btn.innerHTML=`<span class="item-icon" aria-hidden="true">${item.icon}</span><span class="item-mark">${item.mark}</span><span class="item-count">0</span>`;const select=()=>{selectedItem=item.id;refreshItems();};btn.onclick=select;btn.onfocus=select;btn.onmouseenter=select;$('bagGrid').append(btn);bagRefs.push({item,btn,count:btn.querySelector('.item-count')});}
+ $('bagBtn').onclick=()=>{$('bagDialog').showModal();refreshItems();};$('bagClose').onclick=()=>$('bagDialog').close();$('bagUse').onclick=()=>useItem(selectedItem);
+ $('bagDialog').addEventListener('click',e=>{if(e.target===$('bagDialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
+ for(const id of ['rush60','rush300'])$(id+'Use').onclick=()=>useItem(id);
+}
 applyPreferences();
 fitNumberArt();
 if(document.fonts)document.fonts.ready.then(fitNumberArt);
@@ -2164,7 +2223,11 @@ function updateShopFade(){
  listEl.style.setProperty('--shop-clip',clip+'px');listEl.style.setProperty('--shop-fade',fade+'px');
 }
 window.addEventListener('scroll',updateShopFade,{passive:true,capture:true});window.addEventListener('resize',updateShopFade);updateShopFade();
-setupLabUI();
+setupLabUI();setupBag();
+if(state.lab.legacyWarp){queueNotice('migration:warp','Time Warp research converted to consumables.',{timewarp:state.lab.legacyWarp});delete state.lab.legacyWarp;}
+// Remove old routine completion notices; reward notices remain intact.
+for(const [id,n] of Object.entries(state.inbox))if(id.startsWith('info:tech:')&&!hasReward(n))delete state.inbox[id];
+refreshInboxBadge();
 advanceLabClock(Date.now(), false);
 state.lastTick = Date.now();
 recalc();
